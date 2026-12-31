@@ -394,6 +394,22 @@ function Engine:ApplyWaypointForActive()
       wp = dynWp
     end
   end
+  if not wp and step and type(step.items) == "table" and #step.items > 0 then
+    local allCollected = true
+    for _, it in ipairs(step.items) do
+      local owned = (it.id and NS.GetItemOwnedCount and NS:GetItemOwnedCount(it.id)) or 0
+      if owned < (it.qty or 1) then
+        allCollected = false
+        if type(it.waypoint) == "table" and it.waypoint.mapID and it.waypoint.x and it.waypoint.y then
+          wp = it.waypoint
+        end
+        break
+      end
+    end
+    if allCollected and type(step.turninWaypoint) == "table" and step.turninWaypoint.mapID and step.turninWaypoint.x and step.turninWaypoint.y then
+      wp = step.turninWaypoint
+    end
+  end
   if not wp and step then
     wp = step.waypoint
   end

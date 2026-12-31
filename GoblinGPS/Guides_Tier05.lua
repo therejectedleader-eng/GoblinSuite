@@ -220,10 +220,11 @@ function NS:RegisterTier05Guides()
         waypoint = { mapID = 1451, x = 0.621, y = 0.526, label = "Southwind Village — Silithus" },
         npc = wpMux.npc,
         items = {
-          { id = 21937, name = "Scorched Ectoplasm", qty = 12, buyable = false },
-          { id = 21936, name = "Frozen Ectoplasm", qty = 12, buyable = false },
-          { id = 21935, name = "Stable Ectoplasm", qty = 12, buyable = false },
+          { id = 21937, name = "Scorched Ectoplasm", qty = 12, buyable = false, waypoint = { mapID = 1451, x = 0.621, y = 0.526, label = "Scorched Ectoplasm — Silithus" } },
+          { id = 21936, name = "Frozen Ectoplasm", qty = 12, buyable = false, waypoint = { mapID = 1452, x = 0.530, y = 0.430, label = "Frozen Ectoplasm — Winterspring" } },
+          { id = 21935, name = "Stable Ectoplasm", qty = 12, buyable = false, waypoint = { mapID = 1423, x = 0.360, y = 0.680, label = "Stable Ectoplasm — EPL" } },
         },
+        turninWaypoint = wpMux,
       },
       {
         tag = "QUEST",
@@ -359,11 +360,12 @@ function NS:RegisterTier05Guides()
         waypoint = { mapID = 1428, x = 0.740, y = 0.660, label = "Executor Asharell — Burning Steppes", npc = "Executor Asharell" },
         npc = "Executor Asharell",
         items = {
-          { id = 21987, name = "Incendicite of Incendius", qty = 1, buyable = false },
-          { id = 21988, name = "Ember of Emberseer", qty = 1, buyable = false },
-          { id = 279415, name = "Ash of Asharell", qty = 1, buyable = false },
-          { id = 22014, name = "Hallowed Brazier", qty = 1, buyable = false },
+          { id = 21987, name = "Incendicite of Incendius", qty = 1, buyable = false, waypoint = { mapID = 1428, x = 0.290, y = 0.375, label = "Lord Incendius — BRD" } },
+          { id = 21988, name = "Ember of Emberseer", qty = 1, buyable = false, waypoint = { mapID = 1428, x = 0.290, y = 0.375, label = "Pyroguard Emberseer — UBRS" } },
+          { id = 279415, name = "Ash of Asharell", qty = 1, buyable = false, waypoint = { mapID = 1428, x = 0.740, y = 0.660, label = "Executor Asharell — Burning Steppes" } },
+          { id = 22014, name = "Hallowed Brazier", qty = 1, buyable = false, waypoint = { mapID = 1423, x = 0.816, y = 0.599, label = "Hallowed Brazier — Light's Hope Quartermaster" } },
         },
+        turninWaypoint = wpBodley,
       },
       {
         tag = "QUEST",
