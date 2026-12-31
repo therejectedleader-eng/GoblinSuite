@@ -311,14 +311,23 @@ function NS:RegisterTier05Guides()
       },
       {
         tag = "DUNGEON",
-        title = "13. The Challenge (BRD Ring of Law)",
+        action = "objective",
+        title = "13a. The Challenge (BRD Ring of Law)",
         questId = 9015,
-        text = "Plant the Banner of Provocation in the Ring of Law (Blackrock Depths), defeat Theldren, loot Top Piece of Lord Valthalak's Amulet, and return to Anthion.",
-        waypoint = wpAnthion,
-        npc = wpAnthion.npc,
+        text = "Plant the Banner of Provocation in the Ring of Law inside Blackrock Depths, defeat Theldren's team, and loot Top Piece of Lord Valthalak's Amulet.",
+        waypoint = { mapID = 1428, x = 0.290, y = 0.375, label = "Blackrock Depths (Ring of Law)" },
         items = {
           { id = 22047, name = "Top Piece of Lord Valthalak's Amulet", qty = 1, buyable = false },
         },
+      },
+      {
+        tag = "QUEST",
+        action = "turnin",
+        title = "13b. Turn in: The Challenge (Anthion)",
+        questId = 9015,
+        text = "Return the Top Piece of Lord Valthalak's Amulet to Anthion Harmon outside Stratholme.",
+        waypoint = wpAnthion,
+        npc = wpAnthion.npc,
       },
       {
         tag = "QUEST",
