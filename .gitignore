@@ -1,0 +1,6 @@
+# Exclude live AH price dumps, personal configs, and OS junk
+GoblinPi/PriceData.lua
+*.bak
+*.log
+.DS_Store
+Thumbs.db

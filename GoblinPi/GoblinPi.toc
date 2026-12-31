@@ -1,0 +1,20 @@
+## Interface: 16001, 16002, 11509, 11507
+## Title: |cffffd100GoblinPi|r
+## Notes: Everyone wants a piece of the Pi. Pi 4-powered AH Suite — Cross-Faction Arb, Post/Sell, My Auctions, Alt Inventory & Mailbox
+## Author: GoblinPi
+## Version: 1.2.0
+## AllowLoadGameType: camelot, vanilla, standard
+## SavedVariables: GoblinPiDB
+## OptionalDeps: Auctionator, TradeSkillMaster
+
+PriceData.lua
+Core.lua
+DEData.lua
+Groups.lua
+AHBridge.lua
+Scanner.lua
+Inventory.lua
+Tooltips.lua
+Accounting.lua
+Mailbox.lua
+UI.lua
