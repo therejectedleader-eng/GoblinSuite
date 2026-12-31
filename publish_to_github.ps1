@@ -1,5 +1,5 @@
-# Syncs latest ForeverGuide, GoblinPi (addon only, NO secrets/PriceData), and ForeverUpdater
-# into ForeverSuite\ and optionally commits & pushes to GitHub.
+# Syncs latest GoblinGPS, GoblinPi (addon only, NO secrets/PriceData), and GoblinUpdater
+# into ForeverSuite\ (GitHub repo: therejectedleader-eng/GoblinSuite) and optionally commits & pushes.
 param(
     [string]$CommitMessage = "",
     [switch]$Push
@@ -19,23 +19,29 @@ function Mirror-Clean($src, $dst, $excludeFiles) {
     }
 }
 
-Mirror-Clean (Join-Path $Root "ForeverGuide\ForeverGuide") (Join-Path $Suite "ForeverGuide") @()
-Mirror-Clean (Join-Path $Root "GoblinPi\wow-addon\GoblinPi") (Join-Path $Suite "GoblinPi") @("PriceData.lua")
-Mirror-Clean (Join-Path $Root "ForeverUpdater") (Join-Path $Suite "ForeverUpdater") @()
-
-# Provide a tiny placeholder PriceData.lua so fresh installs load cleanly before first sync
-$stub = Join-Path $Suite "GoblinPi\PriceData.lua"
-if (-not (Test-Path $stub)) {
-    Set-Content -Path $stub -Value "GoblinPi_PriceData = GoblinPi_PriceData or { meta = { realm = 'Not Synced Yet', itemCount = 0 }, factions = {}, crossFaction = {}, watchlist = {}, itemNames = {} }" -Encoding UTF8
+# Remove old legacy folder names from repo if present
+foreach ($old in @("ForeverGuide", "ForeverUpdater")) {
+    $oldPath = Join-Path $Suite $old
+    if (Test-Path $oldPath) { Remove-Item -Path $oldPath -Recurse -Force }
 }
 
-Write-Output "Synced ForeverGuide, GoblinPi, and ForeverUpdater -> $Suite"
+Mirror-Clean (Join-Path $Root "ForeverGuide\ForeverGuide") (Join-Path $Suite "GoblinGPS") @("ForeverGuide.toc")
+Copy-Item -Path (Join-Path $Root "ForeverGuide\ForeverGuide\ForeverGuide.toc") -Destination (Join-Path $Suite "GoblinGPS\GoblinGPS.toc") -Force
+
+Mirror-Clean (Join-Path $Root "GoblinPi\wow-addon\GoblinPi") (Join-Path $Suite "GoblinPi") @("PriceData.lua")
+
+# Copy logos into GoblinUpdater before mirroring
+Copy-Item -Path (Join-Path $Suite "assets\goblinpi_logo.jpg") -Destination (Join-Path $Root "GoblinUpdater\goblinpi_logo.jpg") -Force
+Copy-Item -Path (Join-Path $Suite "assets\goblingps_logo.jpg") -Destination (Join-Path $Root "GoblinUpdater\goblingps_logo.jpg") -Force
+Mirror-Clean (Join-Path $Root "GoblinUpdater") (Join-Path $Suite "GoblinUpdater") @()
+
+Write-Output "Synced GoblinGPS, GoblinPi, and GoblinUpdater -> $Suite"
 
 if ($CommitMessage -ne "" -or $Push) {
     Push-Location $Suite
     try {
         git add -A
-        $msg = if ($CommitMessage -ne "") { $CommitMessage } else { "Update ForeverSuite $(Get-Date -Format 'yyyy-MM-dd HH:mm')" }
+        $msg = if ($CommitMessage -ne "") { $CommitMessage } else { "Update GoblinSuite $(Get-Date -Format 'yyyy-MM-dd HH:mm')" }
         git commit -m $msg
         if ($Push) { git push }
     } finally {

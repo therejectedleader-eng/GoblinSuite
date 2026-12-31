@@ -1,4 +1,4 @@
-﻿# ForeverUpdater — Zygor-style Desktop Updater & AH Sync for ForeverGuide + GoblinPi
+﻿# GoblinUpdater — Zygor-style Desktop Updater & AH Sync for GoblinGPS + GoblinPi
 # Zero external dependencies: runs natively on Windows 10/11 PowerShell 5.1+ with WPF GUI.
 
 Add-Type -AssemblyName PresentationFramework
@@ -7,11 +7,10 @@ Add-Type -AssemblyName WindowsBase
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
-$AppDir    = Join-Path $env:APPDATA "ForeverUpdater"
+$AppDir     = Join-Path $env:APPDATA "GoblinUpdater"
 $ConfigPath = Join-Path $AppDir "config.json"
 if (-not (Test-Path $AppDir)) { New-Item -ItemType Directory -Path $AppDir -Force | Out-Null }
 
-# Default settings (update GitHubRepo once pushed to GitHub!)
 $DefaultConfig = [ordered]@{
     githubRepo   = "therejectedleader-eng/GoblinSuite"
     githubBranch = "main"
@@ -62,7 +61,7 @@ function Get-TocVersion($addonsDir, $addonName) {
 }
 
 function Get-RemoteTocVersion($repo, $branch, $relPath) {
-    if ([string]::IsNullOrWhiteSpace($repo) -or $repo -like "*YOUR_GITHUB_USERNAME*") { return "Set GitHub Repo" }
+    if ([string]::IsNullOrWhiteSpace($repo)) { return "Set GitHub Repo" }
     try {
         [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
         $url = "https://raw.githubusercontent.com/$repo/$branch/$relPath"
@@ -166,12 +165,12 @@ $Config = Load-Config
             <ColumnDefinition Width="Auto"/>
             <ColumnDefinition Width="*"/>
           </Grid.ColumnDefinitions>
-          <Image x:Name="ImgFgLogo" Grid.Column="0" Width="62" Height="62" Margin="0,0,10,0" VerticalAlignment="Center"/>
+          <Image x:Name="ImgGpsLogo" Grid.Column="0" Width="62" Height="62" Margin="0,0,10,0" VerticalAlignment="Center"/>
           <StackPanel Grid.Column="1" VerticalAlignment="Center">
             <TextBlock Text="GoblinGPS" FontSize="15" FontWeight="Bold" Foreground="#F5A623"/>
             <TextBlock Text="Leveling, Gold, Talents &amp; Arrow" FontSize="11" Foreground="#8F96A8" Margin="0,2,0,6"/>
-            <TextBlock x:Name="LblFgLocal" Text="Installed: —" FontSize="12" Foreground="#EAEDF4"/>
-            <TextBlock x:Name="LblFgRemote" Text="GitHub Latest: —" FontSize="12" Foreground="#38D972" Margin="0,2,0,0"/>
+            <TextBlock x:Name="LblGpsLocal" Text="Installed: —" FontSize="12" Foreground="#EAEDF4"/>
+            <TextBlock x:Name="LblGpsRemote" Text="GitHub Latest: —" FontSize="12" Foreground="#38D972" Margin="0,2,0,0"/>
           </StackPanel>
         </Grid>
       </Border>
@@ -225,8 +224,8 @@ $Window = [Windows.Markup.XamlReader]::Load($Reader)
 $TxtAddonsDir = $Window.FindName("TxtAddonsDir")
 $TxtRepo      = $Window.FindName("TxtRepo")
 $TxtPiUrl     = $Window.FindName("TxtPiUrl")
-$LblFgLocal   = $Window.FindName("LblFgLocal")
-$LblFgRemote  = $Window.FindName("LblFgRemote")
+$LblGpsLocal  = $Window.FindName("LblGpsLocal")
+$LblGpsRemote = $Window.FindName("LblGpsRemote")
 $LblGpLocal   = $Window.FindName("LblGpLocal")
 $LblGpRemote  = $Window.FindName("LblGpRemote")
 $TxtLog       = $Window.FindName("TxtLog")
@@ -251,7 +250,7 @@ function Set-CardLogo($imgCtrl, $fileName) {
         } catch {}
     }
 }
-Set-CardLogo ($Window.FindName("ImgFgLogo")) "goblingps_logo.jpg"
+Set-CardLogo ($Window.FindName("ImgGpsLogo")) "goblingps_logo.jpg"
 Set-CardLogo ($Window.FindName("ImgGpLogo")) "goblinpi_logo.jpg"
 
 function Write-Log($msg) {
@@ -264,19 +263,19 @@ function Write-Log($msg) {
 
 function Refresh-Versions($checkRemote) {
     $addons = $TxtAddonsDir.Text.Trim()
-    $fgLoc = Get-TocVersion $addons "ForeverGuide"
-    $gpLoc = Get-TocVersion $addons "GoblinPi"
-    $LblFgLocal.Text = "Installed: $fgLoc"
-    $LblGpLocal.Text = "Installed: $gpLoc"
+    $gpsLoc = Get-TocVersion $addons "GoblinGPS"
+    $gpLoc  = Get-TocVersion $addons "GoblinPi"
+    $LblGpsLocal.Text = "Installed: $gpsLoc"
+    $LblGpLocal.Text  = "Installed: $gpLoc"
     if ($checkRemote) {
         $repo = $TxtRepo.Text.Trim()
         $branch = $Config["githubBranch"]
         Write-Log "Checking latest versions on GitHub ($repo)..."
-        $fgRem = Get-RemoteTocVersion $repo $branch "ForeverGuide/ForeverGuide.toc"
-        $gpRem = Get-RemoteTocVersion $repo $branch "GoblinPi/GoblinPi.toc"
-        $LblFgRemote.Text = "GitHub Latest: $fgRem"
-        $LblGpRemote.Text = "GitHub Latest: $gpRem"
-        Write-Log "ForeverGuide: $fgLoc -> $fgRem | GoblinPi: $gpLoc -> $gpRem"
+        $gpsRem = Get-RemoteTocVersion $repo $branch "GoblinGPS/GoblinGPS.toc"
+        $gpRem  = Get-RemoteTocVersion $repo $branch "GoblinPi/GoblinPi.toc"
+        $LblGpsRemote.Text = "GitHub Latest: $gpsRem"
+        $LblGpRemote.Text  = "GitHub Latest: $gpRem"
+        Write-Log "GoblinGPS: $gpsLoc -> $gpsRem | GoblinPi: $gpLoc -> $gpRem"
     }
 }
 
@@ -319,15 +318,11 @@ $Window.FindName("BtnUpdateAll").Add_Click({
         Write-Log "ERROR: Please select a valid WoW AddOns folder first."
         return
     }
-    if ([string]::IsNullOrWhiteSpace($repo) -or $repo -like "*YOUR_GITHUB_USERNAME*") {
-        Write-Log "ERROR: Enter your GitHub Repo (e.g. username/ForeverSuite) first."
-        return
-    }
     $Config["wowAddonsDir"] = $addonsDir
     $Config["githubRepo"]   = $repo
     Save-Config $Config
 
-    $tmpDir = Join-Path $env:TEMP ("ForeverUpdater_" + [Guid]::NewGuid().ToString("N"))
+    $tmpDir = Join-Path $env:TEMP ("GoblinUpdater_" + [Guid]::NewGuid().ToString("N"))
     $zipPath = Join-Path $tmpDir "repo.zip"
     try {
         New-Item -ItemType Directory -Path $tmpDir -Force | Out-Null
@@ -341,7 +336,14 @@ $Window.FindName("BtnUpdateAll").Add_Click({
         $rootDir = Get-ChildItem -Path $tmpDir -Directory | Select-Object -First 1
         if (-not $rootDir) { throw "Archive extracted empty." }
 
-        foreach ($addon in @("ForeverGuide", "GoblinPi")) {
+        # Clean up legacy ForeverGuide folder if migrating to GoblinGPS (SavedVariables stay intact)
+        $legacyFg = Join-Path $addonsDir "ForeverGuide"
+        if (Test-Path $legacyFg) {
+            Remove-Item -Path $legacyFg -Recurse -Force -ErrorAction SilentlyContinue
+            Write-Log "Cleaned up legacy ForeverGuide folder (migrated to GoblinGPS)."
+        }
+
+        foreach ($addon in @("GoblinGPS", "GoblinPi")) {
             $src = Join-Path $rootDir.FullName $addon
             if (Test-Path $src) {
                 $dst = Join-Path $addonsDir $addon
@@ -397,7 +399,7 @@ $ChkAutoSync.Add_Click({
     $enabled = [bool]$ChkAutoSync.IsChecked
     $Config["autoSync"] = $enabled
     Save-Config $Config
-    $taskName = "ForeverSuite_GoblinPi_Sync"
+    $taskName = "GoblinSuite_GoblinPi_Sync"
     if ($enabled) {
         $piUrl = $TxtPiUrl.Text.Trim().TrimEnd("/")
         $outFile = Join-Path (Join-Path $TxtAddonsDir.Text.Trim() "GoblinPi") "PriceData.lua"
@@ -411,5 +413,5 @@ $ChkAutoSync.Add_Click({
 })
 
 Refresh-Versions $false
-Write-Log "ForeverSuite Updater ready. Click 'Update Both Addons' or 'Sync Live AH Prices'."
+Write-Log "GoblinSuite Updater ready. Click 'Update Both Addons' or 'Sync Live AH Prices'."
 $Window.ShowDialog() | Out-Null
