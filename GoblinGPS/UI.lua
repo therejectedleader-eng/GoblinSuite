@@ -21,6 +21,7 @@ local TAG_COLOR = {
   ["TIER 1"] = "|cffff8000",
   FOREVER = "|cff00e5ff",
   GOLD = "|cffffd100",
+  EVENT = "|cffff66cc",
 }
 
 local function MakeBackdrop(frame, bg, border)
@@ -75,6 +76,7 @@ local function ActionIconForStep(step, ev)
   if tag == "DUNGEON" or tag == "RAID" or act == "dungeon" then return "Interface\\Icons\\INV_Misc_Head_Dragon_01" end
   if tag == "FOREVER" then return "Interface\\Icons\\INV_Misc_Gem_Amethyst_02" end
   if tag == "GOLD" then return "Interface\\Icons\\INV_Misc_Coin_02" end
+  if tag == "EVENT" then return "Interface\\Icons\\INV_Misc_Gift_01" end
   if tag == "COLLECT" then return "Interface\\Icons\\INV_Misc_Bag_10" end
   return "Interface\\GossipFrame\\AvailableQuestIcon"
 end
@@ -101,6 +103,7 @@ end
 local BROWSER_TABS = {
   { id = "Leveling (1-60)", label = "Leveling" },
   { id = "Gold Farming", label = "Gold Farming" },
+  { id = "Holidays & Events", label = "Events" },
   { id = "Dungeons & Entrances", label = "Dungeons" },
   { id = "Professions (1-300)", label = "Professions" },
   { id = "Tier Armor", label = "Tier Armor" },

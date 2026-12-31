@@ -2,7 +2,7 @@
 ## Title: |cffffd100GoblinGPS|r
 ## Notes: WoW Forever 1-60 Leveling, Class Gold Farming, Talent Advisor, Dungeon Entrances, Live Travel & Flight Path Routing, Tier 0.5/1 & Attunements
 ## Author: GoblinSuite
-## Version: 3.3.1
+## Version: 3.4.0
 ## AllowLoadGameType: camelot, vanilla, standard
 ## OptionalDeps: GoblinPi, TomTom
 ## SavedVariables: ForeverGuideDB
@@ -21,6 +21,7 @@ Guides_Dungeons.lua
 Guides_Professions_Craft.lua
 Guides_Professions_Gather.lua
 Guides_GoldFarming.lua
+Guides_Events.lua
 Engine.lua
 Features.lua
 Talents.lua
