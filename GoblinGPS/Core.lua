@@ -1,7 +1,7 @@
 local ADDON_NAME, NS = ...
 _G.ForeverGuide = NS
 
-NS.version = "3.4.1"
+NS.version = "3.5.0"
 NS.guides = {}
 NS.guideOrder = {}
 NS._recentlyAccepted = {}
@@ -362,6 +362,7 @@ function NS:BuildGuides()
   if self.RegisterGatheringProfessionGuides then self:RegisterGatheringProfessionGuides() end
   if self.RegisterGoldFarmingGuides then self:RegisterGoldFarmingGuides() end
   if self.RegisterEventGuides then self:RegisterEventGuides() end
+  if self.RegisterForeverCustomGuides then self:RegisterForeverCustomGuides() end
 end
 
 local function SafeInit(label, fn)
@@ -435,6 +436,12 @@ SlashCmdList["FOREVERGUIDE"] = function(msg)
       NS:Print("No profession guide matched '" .. query .. "'. Opening Guide Picker...")
     end
     if NS.UI then
+      if NS.UI.frame and not NS.UI.frame:IsShown() then NS.UI.frame:Show() end
+      NS.UI:TogglePicker()
+    end
+  elseif cmd == "forever" or cmd == "custom" or cmd == "riverglades" or cmd == "hyjal" then
+    if NS.UI then
+      NS.UI._browserCat = "WoW Forever"
       if NS.UI.frame and not NS.UI.frame:IsShown() then NS.UI.frame:Show() end
       NS.UI:TogglePicker()
     end

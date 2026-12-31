@@ -102,6 +102,7 @@ end
 -- ---------- Zygor-Style Tabbed Guide Browser Modal (560x430) ----------
 local BROWSER_TABS = {
   { id = "Leveling (1-60)", label = "Leveling" },
+  { id = "WoW Forever", label = "WoW Forever" },
   { id = "Gold Farming", label = "Gold Farming" },
   { id = "Holidays & Events", label = "Events" },
   { id = "Dungeons & Entrances", label = "Dungeons" },
