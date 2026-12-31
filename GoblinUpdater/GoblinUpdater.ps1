@@ -1,4 +1,4 @@
-﻿# GoblinUpdater — Zygor-style Desktop Updater & AH Sync for GoblinGPS + GoblinPi
+# GoblinUpdater — Zygor-style Desktop Updater & AH Sync for GoblinGPS + GoblinPi
 # Zero external dependencies: runs natively on Windows 10/11 PowerShell 5.1+ with WPF GUI.
 
 Add-Type -AssemblyName PresentationFramework
