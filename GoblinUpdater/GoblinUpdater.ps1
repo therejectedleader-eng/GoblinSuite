@@ -78,7 +78,7 @@ $Config = Load-Config
 [xml]$Xaml = @"
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="GoblinSuite Updater — GoblinPi &amp; GoblinGPS"
+        Title="GoblinSuite Updater - GoblinPi &amp; GoblinGPS"
         Width="680" Height="560" WindowStartupLocation="CenterScreen"
         Background="#12141A" Foreground="#EAEDF4" ResizeMode="CanMinimize">
   <Window.Resources>
@@ -115,11 +115,15 @@ $Config = Load-Config
     <!-- Header -->
     <Border Grid.Row="0" Background="#181B24" BorderBrush="#F5A623" BorderThickness="0,0,0,2" Padding="14,10" CornerRadius="4" Margin="0,0,0,12">
       <Grid>
-        <StackPanel>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <StackPanel Grid.Column="0" Margin="0,0,10,0">
           <TextBlock Text="GOBLINSUITE UPDATER" FontSize="19" FontWeight="Bold" Foreground="#F5A623"/>
-          <TextBlock Text="GoblinPi (Everyone wants a piece of the Pi) &amp; GoblinGPS — 1-Click GitHub Updates + Live AH Sync" FontSize="11.5" Foreground="#9AA1B2" Margin="0,2,0,0"/>
+          <TextBlock Text="GoblinPi (Everyone wants a piece of the Pi) &amp; GoblinGPS - 1-Click Updates + Live AH Sync" FontSize="11" Foreground="#9AA1B2" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
         </StackPanel>
-        <Button x:Name="BtnCheck" Content="Check Updates" Style="{StaticResource DarkBtn}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+        <Button x:Name="BtnCheck" Grid.Column="1" Content="Check Updates" Style="{StaticResource DarkBtn}" VerticalAlignment="Center"/>
       </Grid>
     </Border>
 
@@ -169,8 +173,8 @@ $Config = Load-Config
           <StackPanel Grid.Column="1" VerticalAlignment="Center">
             <TextBlock Text="GoblinGPS" FontSize="15" FontWeight="Bold" Foreground="#F5A623"/>
             <TextBlock Text="Leveling, Gold, Talents &amp; Arrow" FontSize="11" Foreground="#8F96A8" Margin="0,2,0,6"/>
-            <TextBlock x:Name="LblGpsLocal" Text="Installed: —" FontSize="12" Foreground="#EAEDF4"/>
-            <TextBlock x:Name="LblGpsRemote" Text="GitHub Latest: —" FontSize="12" Foreground="#38D972" Margin="0,2,0,0"/>
+            <TextBlock x:Name="LblGpsLocal" Text="Installed: -" FontSize="12" Foreground="#EAEDF4"/>
+            <TextBlock x:Name="LblGpsRemote" Text="GitHub Latest: -" FontSize="12" Foreground="#38D972" Margin="0,2,0,0"/>
           </StackPanel>
         </Grid>
       </Border>
@@ -185,8 +189,8 @@ $Config = Load-Config
           <StackPanel Grid.Column="1" VerticalAlignment="Center">
             <TextBlock Text="GoblinPi" FontSize="15" FontWeight="Bold" Foreground="#F5A623"/>
             <TextBlock Text="Everyone wants a piece of the Pi." FontSize="11" Foreground="#8F96A8" Margin="0,2,0,6"/>
-            <TextBlock x:Name="LblGpLocal" Text="Installed: —" FontSize="12" Foreground="#EAEDF4"/>
-            <TextBlock x:Name="LblGpRemote" Text="GitHub Latest: —" FontSize="12" Foreground="#38D972" Margin="0,2,0,0"/>
+            <TextBlock x:Name="LblGpLocal" Text="Installed: -" FontSize="12" Foreground="#EAEDF4"/>
+            <TextBlock x:Name="LblGpRemote" Text="GitHub Latest: -" FontSize="12" Foreground="#38D972" Margin="0,2,0,0"/>
           </StackPanel>
         </Grid>
       </Border>
@@ -391,7 +395,7 @@ $Window.FindName("BtnSyncAH").Add_Click({
         $kb = [math]::Round(((Get-Item $outFile).Length / 1024), 1)
         Write-Log "Synced PriceData.lua ($kb KB) -> $outFile (run /reload in WoW!)"
     } catch {
-        Write-Log "SYNC FAILED: $($_.Exception.Message) — Is Tailscale connected?"
+        Write-Log "SYNC FAILED: $($_.Exception.Message) - Is Tailscale connected?"
     }
 })
 
@@ -403,11 +407,14 @@ $ChkAutoSync.Add_Click({
     if ($enabled) {
         $piUrl = $TxtPiUrl.Text.Trim().TrimEnd("/")
         $outFile = Join-Path (Join-Path $TxtAddonsDir.Text.Trim() "GoblinPi") "PriceData.lua"
-        $cmd = "powershell -WindowStyle Hidden -NoProfile -Command `"Invoke-WebRequest -Uri '$piUrl/api/export/PriceData.lua' -OutFile '$outFile' -UseBasicParsing`""
-        schtasks /Create /TN $taskName /TR $cmd /SC MINUTE /MO 30 /F | Out-Null
+        $syncScript = Join-Path $AppDir "sync_task.ps1"
+        $scriptBody = "Invoke-WebRequest -Uri '$piUrl/api/export/PriceData.lua' -OutFile '$outFile' -UseBasicParsing -TimeoutSec 30"
+        [System.IO.File]::WriteAllText($syncScript, $scriptBody, [System.Text.Encoding]::ASCII)
+        $tr = "powershell.exe -WindowStyle Hidden -NoProfile -ExecutionPolicy Bypass -File `"$syncScript`""
+        & schtasks.exe /Create /TN $taskName /TR $tr /SC MINUTE /MO 30 /F | Out-Null
         Write-Log "Enabled 30-minute background AH auto-sync."
     } else {
-        schtasks /Delete /TN $taskName /F 2>$null | Out-Null
+        & schtasks.exe /Delete /TN $taskName /F 2>$null | Out-Null
         Write-Log "Disabled background AH auto-sync."
     }
 })
