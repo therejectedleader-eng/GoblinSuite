@@ -590,7 +590,7 @@ function GT:Init()
   local evs = {
     "PLAYER_MONEY",
     "CHAT_MSG_LOOT",
-    "COMBAT_LOG_EVENT_UNFILTERED",
+    "CHAT_MSG_COMBAT_HOSTILE_DEATH",
     "MERCHANT_SHOW", "MERCHANT_CLOSED",
     "MAIL_SHOW", "MAIL_CLOSED",
     "AUCTION_HOUSE_SHOW", "AUCTION_HOUSE_CLOSED",
@@ -623,12 +623,9 @@ function GT:Init()
       GT:OnMoneyChanged()
     elseif event == "CHAT_MSG_LOOT" then
       GT:OnLootMessage(arg1)
-    elseif event == "COMBAT_LOG_EVENT_UNFILTERED" then
-      if GT.session.active and not GT.session.paused and _G.CombatLogGetCurrentEventInfo then
-        local ok, _, subEvent = pcall(_G.CombatLogGetCurrentEventInfo)
-        if ok and subEvent == "PARTY_KILL" then
-          GT:OnKill()
-        end
+    elseif event == "CHAT_MSG_COMBAT_HOSTILE_DEATH" then
+      if GT.session.active and not GT.session.paused then
+        GT:OnKill()
       end
     elseif event == "PLAYER_ENTERING_WORLD" then
       GT._lastMoney = (_G.GetMoney and _G.GetMoney()) or 0
