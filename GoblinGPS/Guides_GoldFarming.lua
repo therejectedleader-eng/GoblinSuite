@@ -138,9 +138,9 @@ function NS:RegisterGoldFarmingGuides()
     desc = "Private WoW Forever Instance (Zero Competition) | Prot Pal AoE, Frost Mage, or Any 60 | Fast raw gold, cloth, greens, vendor blues & Krol'dok plate set.",
     steps = {
       {
-        tag = "GOLD", action = "goto", title = "Prep & Vendor Hub — The Riverglades",
-        text = "Prot Pal: Consecration + BoS + Shield Spike (Mind Carver / Crusader melts pulls!). Frost Mage / Any 60: clear 40+ bag slots. Vendor & repair at Rog'mar (Horde) or Farholde Keep (Alliance) in The Riverglades.",
-        waypoint = { mapID = 2548, x = 0.500, y = 0.500, label = "Riverglades Vendor & Repair Hub" },
+        tag = "GOLD", action = "goto", title = "Fly to Rog'mar (Horde) / Farholde Keep (Alliance)",
+        text = "Closest FP: Fly to Rog'mar (Horde, 59.6, 45.0 — right after Grom'gol zeppelin!) or Farholde Keep (Alliance, 60.6, 81.6). If you don't have Rog'mar FP yet, fly to Stonard and ride east into Riverglades. Vendor, repair & clear 40+ bag slots!",
+        waypoint = { mapID = 2548, x = 0.596, y = 0.450, label = "Rog'mar FP & Vendor Hub (Riverglades)" },
       },
       {
         tag = "FOREVER", action = "goto", title = "Enter Krol'dok Stronghold (37.5, 37.3 Riverglades)",

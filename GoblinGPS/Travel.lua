@@ -139,8 +139,8 @@ Travel.ZONES = {
   },
   [2548] = {
     name = "Riverglades", cont = "EK", region = "south_ek",
-    fpHorde = { name = "Grom'gol / Booty Bay (or Powderfuse Port)", mapID = 1434, x = 0.325, y = 0.294 },
-    fpAlliance = { name = "Darkshire / Booty Bay (or Farholde Keep)", mapID = 1431, x = 0.775, y = 0.443 },
+    fpHorde = { name = "Rog'mar", mapID = 2548, x = 0.596, y = 0.450 },
+    fpAlliance = { name = "Farholde Keep", mapID = 2548, x = 0.606, y = 0.816 },
   },
 
   -- Kalimdor: North
@@ -330,6 +330,9 @@ local BIND_MAP_MATCHES = {
   { pat = "hammerfall", mapID = 1417 },
   { pat = "refuge pointe", mapID = 1417 },
   { pat = "sun rock", mapID = 1442 },
+  { pat = "rog'mar", mapID = 2548 },
+  { pat = "farholde", mapID = 2548 },
+  { pat = "powderfuse", mapID = 2548 },
 }
 
 local function GetCurrentMapAndName()
