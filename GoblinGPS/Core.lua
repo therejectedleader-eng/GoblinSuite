@@ -1,7 +1,7 @@
 local ADDON_NAME, NS = ...
 _G.ForeverGuide = NS
 
-NS.version = "3.6.2"
+NS.version = "3.7.0"
 NS.guides = {}
 NS.guideOrder = {}
 NS._recentlyAccepted = {}
@@ -54,6 +54,8 @@ local DEFAULTS = {
 local CHAR_DEFAULTS = {
   activeGuideId = nil,
   activeStep = 1,
+  openTabs = {},
+  guideSteps = {},
   manualDone = {},
   skipped = {},
 }

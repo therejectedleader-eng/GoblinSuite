@@ -742,10 +742,35 @@ function UI:CreateFrame()
   body:SetPoint("BOTTOMRIGHT", 0, 0)
   self.body = body
 
+  -- Multi-Guide Tab Bar (22px, bounce between up to 5 open guides; right-click to close)
+  local tabBar = CreateFrame("Frame", nil, body)
+  tabBar:SetPoint("TOPLEFT", 5, -4)
+  tabBar:SetPoint("TOPRIGHT", -5, -4)
+  tabBar:SetHeight(20)
+  self.tabBar = tabBar
+  self.guideTabBtns = {}
+
+  local addTabBtn = MakeButton(tabBar, "+", 20, 19, function() UI:TogglePicker() end, false)
+  addTabBtn:SetPoint("RIGHT", 0, 0)
+  addTabBtn:SetScript("OnEnter", function(self)
+    self:SetAlpha(0.84)
+    if GameTooltip then
+      GameTooltip:SetOwner(self, "ANCHOR_TOP")
+      GameTooltip:AddLine("Open Another Guide Tab", 1, 0.82, 0)
+      GameTooltip:AddLine("Pick a guide to add it to your tab bar (up to 5 open).", 0.82, 0.84, 0.90)
+      GameTooltip:Show()
+    end
+  end)
+  addTabBtn:SetScript("OnLeave", function(self)
+    self:SetAlpha(1.0)
+    if GameTooltip then GameTooltip:Hide() end
+  end)
+  self.addTabBtn = addTabBtn
+
   -- Active Step Card (168px tall)
   local card = CreateFrame("Frame", nil, body)
-  card:SetPoint("TOPLEFT", 5, -5)
-  card:SetPoint("TOPRIGHT", -5, -5)
+  card:SetPoint("TOPLEFT", tabBar, "BOTTOMLEFT", 0, -4)
+  card:SetPoint("TOPRIGHT", tabBar, "BOTTOMRIGHT", 0, -4)
   card:SetHeight(168)
   MakeBackdrop(card, { 0.10, 0.105, 0.13, 0.94 }, Z_BORDER)
   self.card = card
@@ -1201,13 +1226,15 @@ function UI:Refresh()
   self.progBg:Show()
   if isCompact then
     self.listWrap:Hide()
-    self.frame:SetHeight(252)
+    self.frame:SetHeight(276)
     if self.compBtn then self.compBtn.text:SetText("v") end
   else
     self.listWrap:Show()
-    self.frame:SetHeight(462)
+    self.frame:SetHeight(486)
     if self.compBtn then self.compBtn.text:SetText("^") end
   end
+
+  self:RefreshGuideTabs()
 
   local g = NS.Engine:GetActiveGuide()
   if not g or not g.steps or #g.steps == 0 then
@@ -1356,6 +1383,77 @@ function UI:Refresh()
 
   if self.shopFrame and self.shopFrame:IsShown() then
     self:RefreshShoppingList()
+  end
+end
+
+local function ShortTabLabel(g)
+  local t = (g and g.title) or "Guide"
+  t = t:gsub("^%[.-%]%s*", "")
+  t = t:gsub("^Zone:%s*", ""):gsub("^Dungeon:%s*", ""):gsub("^Tier 0%.5:%s*", ""):gsub("^Tier 1:%s*", ""):gsub("^Event:%s*", "")
+  t = t:gsub("%s*%(.-%)%s*$", "")
+  t = t:gsub("^%s+", ""):gsub("%s+$", "")
+  if t == "" then t = (g and g.title) or "Guide" end
+  if #t > 14 then t = t:sub(1, 13) .. "." end
+  return t
+end
+
+function UI:RefreshGuideTabs()
+  if not self.tabBar or not NS.Engine or not NS.Engine.GetOpenTabs then return end
+  local tabs = NS.Engine:GetOpenTabs()
+  local curId = NS.charDB and NS.charDB.activeGuideId
+  local count = math.max(1, #tabs)
+  local availW = math.max(120, (self.tabBar:GetWidth() or 320) - 24)
+  local tabW = math.floor((availW - (count - 1) * 3) / count)
+
+  for _, b in ipairs(self.guideTabBtns) do b:Hide() end
+
+  for i, gid in ipairs(tabs) do
+    local g = NS.guides[gid]
+    if g then
+      local btn = self.guideTabBtns[i]
+      if not btn then
+        btn = CreateFrame("Button", nil, self.tabBar)
+        btn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+        local txt = btn:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        txt:SetPoint("LEFT", 4, 0)
+        txt:SetPoint("RIGHT", -4, 0)
+        txt:SetJustifyH("CENTER")
+        txt:SetWordWrap(false)
+        if txt.SetMaxLines then txt:SetMaxLines(1) end
+        btn.text = txt
+        self.guideTabBtns[i] = btn
+      end
+      btn:SetSize(tabW, 19)
+      btn:ClearAllPoints()
+      btn:SetPoint("LEFT", (i - 1) * (tabW + 3), 0)
+      local isCur = (gid == curId)
+      MakeBackdrop(btn, isCur and Z_ORANGE_DIM or Z_ROW, isCur and Z_ORANGE or Z_BORDER)
+      btn.text:SetText(ShortTabLabel(g))
+      btn.text:SetTextColor(isCur and 0.96 or 0.78, isCur and 0.65 or 0.80, isCur and 0.14 or 0.86)
+      btn:SetScript("OnClick", function(_, mouseBtn)
+        if mouseBtn == "RightButton" then
+          NS.Engine:CloseGuideTab(gid)
+        else
+          NS.Engine:SelectGuide(gid)
+        end
+      end)
+      btn:SetScript("OnEnter", function(self)
+        self:SetAlpha(0.90)
+        if GameTooltip then
+          GameTooltip:SetOwner(self, "ANCHOR_TOP")
+          GameTooltip:AddLine(g.title or gid, 1, 0.82, 0)
+          local saved = (NS.charDB and NS.charDB.guideSteps and NS.charDB.guideSteps[gid]) or (isCur and NS.charDB.activeStep) or 1
+          GameTooltip:AddLine(string.format("Step %d/%d", saved, g.steps and #g.steps or 1), 0.82, 0.84, 0.90)
+          GameTooltip:AddLine("Left-click: Switch  ·  Right-click: Close tab", 0.58, 0.62, 0.70)
+          GameTooltip:Show()
+        end
+      end)
+      btn:SetScript("OnLeave", function(self)
+        self:SetAlpha(1.0)
+        if GameTooltip then GameTooltip:Hide() end
+      end)
+      btn:Show()
+    end
   end
 end
 

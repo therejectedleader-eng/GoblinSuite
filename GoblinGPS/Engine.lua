@@ -57,12 +57,101 @@ function Engine:GetStepKey(guide, idx)
   return tostring(guide.id) .. ":" .. tostring(idx)
 end
 
+local MAX_OPEN_TABS = 5
+
+function Engine:EnsureOpenTabs()
+  if not NS.charDB then return {} end
+  if type(NS.charDB.openTabs) ~= "table" then NS.charDB.openTabs = {} end
+  if type(NS.charDB.guideSteps) ~= "table" then NS.charDB.guideSteps = {} end
+
+  local clean = {}
+  local seen = {}
+  for _, gid in ipairs(NS.charDB.openTabs) do
+    if gid and NS.guides[gid] and not seen[gid] then
+      seen[gid] = true
+      clean[#clean + 1] = gid
+    end
+  end
+  local curId = NS.charDB.activeGuideId
+  if curId and NS.guides[curId] and not seen[curId] then
+    clean[#clean + 1] = curId
+  end
+  while #clean > MAX_OPEN_TABS do
+    if clean[1] ~= curId then
+      table.remove(clean, 1)
+    else
+      table.remove(clean, 2)
+    end
+  end
+  NS.charDB.openTabs = clean
+  return clean
+end
+
+function Engine:GetOpenTabs()
+  return self:EnsureOpenTabs()
+end
+
 function Engine:SelectGuide(guideId)
   if not NS.guides[guideId] then return end
+  if type(NS.charDB.guideSteps) ~= "table" then NS.charDB.guideSteps = {} end
+  local oldId = NS.charDB.activeGuideId
+  if oldId and oldId ~= guideId and NS.guides[oldId] then
+    NS.charDB.guideSteps[oldId] = NS.charDB.activeStep or 1
+  end
+
+  local tabs = self:EnsureOpenTabs()
+  local found = false
+  for _, gid in ipairs(tabs) do
+    if gid == guideId then found = true; break end
+  end
+  if not found then
+    if #tabs >= MAX_OPEN_TABS then
+      -- Replace oldest inactive tab
+      local removed = false
+      for i = 1, #tabs do
+        if tabs[i] ~= oldId then
+          table.remove(tabs, i)
+          removed = true
+          break
+        end
+      end
+      if not removed then table.remove(tabs, 1) end
+    end
+    tabs[#tabs + 1] = guideId
+    NS.charDB.openTabs = tabs
+  end
+
   NS.charDB.activeGuideId = guideId
-  NS.charDB.activeStep = 1
-  self:AutoAdvance(true)
+  local savedStep = NS.charDB.guideSteps[guideId]
+  NS.charDB.activeStep = (type(savedStep) == "number" and savedStep >= 1) and savedStep or 1
+  self:AutoAdvance(false)
   if NS.UI and NS.UI.Refresh then NS.UI:Refresh() end
+end
+
+function Engine:CloseGuideTab(guideId)
+  local tabs = self:EnsureOpenTabs()
+  if #tabs <= 1 then return false end
+  local idx = nil
+  for i, gid in ipairs(tabs) do
+    if gid == guideId then idx = i; break end
+  end
+  if not idx then return false end
+  if type(NS.charDB.guideSteps) == "table" and NS.charDB.activeGuideId == guideId then
+    NS.charDB.guideSteps[guideId] = NS.charDB.activeStep or 1
+  end
+  table.remove(tabs, idx)
+  NS.charDB.openTabs = tabs
+
+  if NS.charDB.activeGuideId == guideId then
+    local nextId = tabs[math.min(idx, #tabs)] or tabs[1]
+    if nextId then
+      NS.charDB.activeGuideId = nil
+      self:SelectGuide(nextId)
+      return true
+    end
+  end
+  if NS.UI and NS.UI.Refresh then NS.UI:Refresh() end
+  return true
 end
 
 function Engine:EvaluateStep(guide, idx)
@@ -429,6 +518,7 @@ function Engine:AutoAdvance(forceReset)
   local ev = self:EvaluateStep(g, cur)
   if ev and not ev.done and not ev.skipped then
     NS.charDB.activeStep = cur
+    if type(NS.charDB.guideSteps) == "table" then NS.charDB.guideSteps[g.id] = cur end
     self:ApplyWaypointForActive()
     return
   end
@@ -437,6 +527,7 @@ function Engine:AutoAdvance(forceReset)
     local s = self:EvaluateStep(g, i)
     if s and not s.done and not s.skipped then
       NS.charDB.activeStep = i
+      if type(NS.charDB.guideSteps) == "table" then NS.charDB.guideSteps[g.id] = i end
       self:ApplyWaypointForActive()
       return
     end
@@ -444,6 +535,7 @@ function Engine:AutoAdvance(forceReset)
 
   -- All complete
   NS.charDB.activeStep = #g.steps
+  if type(NS.charDB.guideSteps) == "table" then NS.charDB.guideSteps[g.id] = #g.steps end
   if NS.Arrow then NS.Arrow:Clear() end
 end
 
@@ -452,6 +544,7 @@ function Engine:JumpToStep(idx)
   if not g or not g.steps then return end
   local n = math.max(1, math.min(#g.steps, tonumber(idx) or 1))
   NS.charDB.activeStep = n
+  if type(NS.charDB.guideSteps) == "table" then NS.charDB.guideSteps[g.id] = n end
   self:ApplyWaypointForActive()
   if NS.UI and NS.UI.Refresh then NS.UI:Refresh() end
 end
