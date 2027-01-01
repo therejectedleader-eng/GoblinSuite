@@ -127,6 +127,34 @@ function NS:RegisterGoldFarmingGuides()
     },
   })
 
+  -- 6. Krol'dok Stronghold (WoW Forever Custom Instance — The Riverglades)
+  NS:RegisterGuide({
+    id = "gold_area_kroldok",
+    title = "[Krol'dok · Pal/Mage/Any 60] Krol'dok Stronghold (Forever)",
+    category = "Gold Farming",
+    goldClasses = { "ALL", "PALADIN", "MAGE", "WARLOCK", "HUNTER", "DRUID", "WARRIOR", "PRIEST", "ROGUE", "SHAMAN" },
+    minLevel = 55,
+    maxLevel = 60,
+    desc = "Private WoW Forever Instance (Zero Competition) | Prot Pal AoE, Frost Mage, or Any 60 | Fast raw gold, cloth, greens, vendor blues & Krol'dok plate set.",
+    steps = {
+      {
+        tag = "GOLD", action = "goto", title = "Prep & Vendor Hub — The Riverglades",
+        text = "Prot Pal: Consecration + BoS + Shield Spike (Mind Carver / Crusader melts pulls!). Frost Mage / Any 60: clear 40+ bag slots. Vendor & repair at Rog'mar (Horde) or Farholde Keep (Alliance) in The Riverglades.",
+        waypoint = { mapID = 2548, x = 0.500, y = 0.500, label = "Riverglades Vendor & Repair Hub" },
+      },
+      {
+        tag = "FOREVER", action = "goto", title = "Enter Krol'dok Stronghold (37.5, 37.3 Riverglades)",
+        text = "Ride to northern Riverglades on the hill above Sunnyglade (37.5, 37.3) and step inside Krol'dok Stronghold — 100% private instance!",
+        waypoint = { mapID = 2548, x = 0.375, y = 0.373, label = "Krol'dok Stronghold Entrance" },
+      },
+      {
+        tag = "GOLD", action = "objective", title = "AoE Clear Trash & Bosses — Reset (Watch 5/hr!)",
+        text = "Pull big packs of Lv 40-47 mobs for fast raw silver, Silk/Mageweave cloth, greens, high-vendor blues & Krol'dok plate set pieces. Step outside, Reset All Instances, and watch your 5/hr timer in /ggps farm.",
+        waypoint = { mapID = 2548, x = 0.375, y = 0.373, label = "Krol'dok Stronghold Solo Farm" },
+      },
+    },
+  })
+
   -- =========================================================================
   -- OPEN-WORLD FARMING AREAS (1 GUIDE PER SPOT)
   -- =========================================================================
