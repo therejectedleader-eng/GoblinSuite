@@ -1,7 +1,7 @@
 local ADDON_NAME, NS = ...
 _G.GoblinPi = NS
 
-NS.version = "1.2.0"
+NS.version = "1.3.0"
 NS.AH_CUT = 0.95
 NS.NEUTRAL_AH_CUT = 0.85
 NS.RISK_NAMES = { [0] = "LOW", [1] = "MEDIUM", [2] = "HIGH" }
@@ -68,6 +68,7 @@ local DEFAULTS = {
   accounting = {},
   localPrices = {},
   inventory = {},
+  mailRules = {},
   mailAlts = {},
   mailRecent = {},
   mailPinned = {},

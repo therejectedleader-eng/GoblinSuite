@@ -1231,11 +1231,137 @@ function Mail:_BuildSendPanel(panel)
   end, false)
   clearBtn:SetPoint("BOTTOMLEFT", 0, 4)
 
+  local rulesBtn = MakeButton(panel, "Quick Alt Mailer", 136, 32, function()
+    Mail:ToggleQuickRules()
+  end, false)
+  rulesBtn:SetPoint("LEFT", clearBtn, "RIGHT", 8, 0)
+  self.quickRulesBtn = rulesBtn
+
   local sendBtn = MakeButton(panel, "Send mail", 220, 32, function()
     Mail:SendComposedMail()
   end, true)
   sendBtn:SetPoint("BOTTOMRIGHT", 0, 4)
   self.sendBtn = sendBtn
+end
+
+function Mail:LoadRuleIntoSend(rule)
+  if not rule or not NS.Inventory or not NS.Inventory.GetMatchingBagSlotsForRule then return end
+  if not self.isOpen then
+    NS:Print("Open a mailbox first.")
+    return
+  end
+  SyncBlizzardTab(2)
+  if ClearSendMail then pcall(ClearSendMail) end
+  if self.sendToWrap then self.sendToWrap.eb:SetText(rule.to or "") end
+  if self.sendSubjWrap then self.sendSubjWrap.eb:SetText(rule.pattern or "Alt Mail") end
+
+  local matches = NS.Inventory:GetMatchingBagSlotsForRule(rule)
+  local useItem = (C_Container and C_Container.UseContainerItem) or _G.UseContainerItem
+  local attached = 0
+  if useItem then
+    for i = 1, math.min(MAX_ATTACH_SEND, #matches) do
+      local m = matches[i]
+      local ok = pcall(useItem, m.bag, m.slot)
+      if ok then attached = attached + 1 end
+    end
+  end
+  if attached == 0 then
+    NS:Print(string.format("No matching bag items found for rule '%s' -> %s.", tostring(rule.pattern), tostring(rule.to)))
+  else
+    NS:Print(string.format("Loaded %d stack(s) for |cffffd100%s|r (%s). Click 'Send mail' to send.", attached, tostring(rule.to), tostring(rule.pattern)))
+  end
+  if self.quickRulesPopup then self.quickRulesPopup:Hide() end
+  if C_Timer and C_Timer.After then
+    C_Timer.After(0.1, function() Mail:RefreshSend() end)
+  else
+    self:RefreshSend()
+  end
+end
+
+function Mail:ToggleQuickRules()
+  if not self.quickRulesPopup then
+    local pop = CreateFrame("Frame", "GoblinPiQuickRulesPopup", self.frame or UIParent)
+    pop:SetSize(340, 260)
+    pop:SetPoint("BOTTOMLEFT", self.quickRulesBtn, "TOPLEFT", 0, 6)
+    pop:SetFrameStrata("FULLSCREEN_DIALOG")
+    pop:SetFrameLevel(80)
+    MakeBackdrop(pop, BG_DARK, GOLD)
+    pop:Hide()
+
+    local hdr = MakeLabel(pop, "|cffffd100One-Click Alt Mailer Rules|r", "GameFontNormalSmall")
+    hdr:SetPoint("TOPLEFT", 10, -8)
+
+    local closeBtn = MakeButton(pop, "X", 20, 18, function() pop:Hide() end, false)
+    closeBtn:SetPoint("TOPRIGHT", -6, -6)
+
+    local sf = CreateFrame("ScrollFrame", nil, pop, "UIPanelScrollFrameTemplate")
+    sf:SetPoint("TOPLEFT", 8, -28)
+    sf:SetPoint("BOTTOMRIGHT", -24, 24)
+    local content = CreateFrame("Frame", nil, sf)
+    content:SetSize(300, 1)
+    sf:SetScrollChild(content)
+    pop._content = content
+    pop._rows = {}
+
+    local hint = MakeLabel(pop, "Manage rules in /gpi -> Alts & Worth -> Mail Rules", "GameFontNormalSmall")
+    hint:SetPoint("BOTTOMLEFT", 10, 6)
+    hint:SetTextColor(0.58, 0.62, 0.70)
+    self.quickRulesPopup = pop
+  end
+
+  local pop = self.quickRulesPopup
+  if pop:IsShown() then
+    pop:Hide()
+    return
+  end
+
+  local rules = (NS.Inventory and NS.Inventory.GetMailRules and NS.Inventory:GetMailRules()) or {}
+  for _, r in ipairs(pop._rows) do r:Hide() end
+
+  if #rules == 0 then
+    local rf = pop._rows[1]
+    if not rf then
+      rf = CreateFrame("Button", nil, pop._content)
+      rf:SetSize(296, 30)
+      MakeBackdrop(rf, BG_ROW, BORDER)
+      rf._lbl = MakeLabel(rf, "", "GameFontNormalSmall")
+      rf._lbl:SetPoint("LEFT", 8, 0)
+      rf._lbl:SetWidth(280)
+      rf._lbl:SetJustifyH("LEFT")
+      pop._rows[1] = rf
+    end
+    rf:SetPoint("TOPLEFT", 0, 0)
+    rf._lbl:SetText("|cff8f96a8No rules yet. Add rules in /gpi -> Alts & Worth.|r")
+    rf:SetScript("OnClick", nil)
+    rf:Show()
+    pop._content:SetHeight(40)
+  else
+    for i, rule in ipairs(rules) do
+      local rf = pop._rows[i]
+      if not rf then
+        rf = CreateFrame("Button", nil, pop._content)
+        rf:SetSize(296, 30)
+        MakeBackdrop(rf, BG_ROW, BORDER)
+        rf._lbl = MakeLabel(rf, "", "GameFontNormalSmall")
+        rf._lbl:SetPoint("LEFT", 8, 0)
+        rf._lbl:SetWidth(220)
+        rf._lbl:SetJustifyH("LEFT")
+        rf._cnt = MakeLabel(rf, "", "GameFontNormalSmall")
+        rf._cnt:SetPoint("RIGHT", -8, 0)
+        rf._cnt:SetJustifyH("RIGHT")
+        pop._rows[i] = rf
+      end
+      rf:SetPoint("TOPLEFT", 0, -(i - 1) * 32)
+      local matches = NS.Inventory:GetMatchingBagSlotsForRule(rule)
+      local cnt = #matches
+      rf._lbl:SetText(string.format("|cffffd100%s|r -> |cff5dade2%s|r", tostring(rule.pattern), tostring(rule.to)))
+      rf._cnt:SetText(cnt > 0 and ("|cff2ecc71" .. cnt .. " stack(s)|r") or "|cff7076850|r")
+      rf:SetScript("OnClick", function() Mail:LoadRuleIntoSend(rule) end)
+      rf:Show()
+    end
+    pop._content:SetHeight(math.max(40, #rules * 32))
+  end
+  pop:Show()
 end
 
 -- ---------- View Switching & Refresh ----------

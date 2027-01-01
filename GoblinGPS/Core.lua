@@ -1,7 +1,7 @@
 local ADDON_NAME, NS = ...
 _G.ForeverGuide = NS
 
-NS.version = "3.5.1"
+NS.version = "3.6.0"
 NS.guides = {}
 NS.guideOrder = {}
 NS._recentlyAccepted = {}
@@ -382,6 +382,7 @@ bootFrame:SetScript("OnEvent", function(_, _, loadedName)
     SafeInit("InitTravel", function() if NS.InitTravel then NS:InitTravel() end end)
     SafeInit("InitEngine", function() if NS.InitEngine then NS:InitEngine() end end)
     SafeInit("InitFeatures", function() if NS.InitFeatures then NS:InitFeatures() end end)
+    SafeInit("InitGoldTracker", function() if NS.GoldTracker and NS.GoldTracker.Init then NS.GoldTracker:Init() end end)
     SafeInit("InitTalents", function() if NS.InitTalents then NS:InitTalents() end end)
     SafeInit("InitUI", function() if NS.InitUI then NS:InitUI() end end)
     NS:Print(string.format("Loaded v%s — %d guides ready. Type /ggps (or /fg) to open.", NS.version, #NS.guideOrder))
@@ -451,12 +452,14 @@ SlashCmdList["FOREVERGUIDE"] = function(msg)
       if NS.UI.frame and not NS.UI.frame:IsShown() then NS.UI.frame:Show() end
       NS.UI:TogglePicker()
     end
-  elseif cmd == "gold" or cmd == "farm" or cmd == "farming" then
+  elseif cmd == "gold" or cmd == "farming" then
     if NS.UI then
       NS.UI._browserCat = "Gold Farming"
       if NS.UI.frame and not NS.UI.frame:IsShown() then NS.UI.frame:Show() end
       NS.UI:TogglePicker()
     end
+  elseif cmd == "farm" or cmd == "gph" or cmd == "tracker" or cmd == "lockouts" or cmd == "history" then
+    if NS.GoldTracker and NS.GoldTracker.Toggle then NS.GoldTracker:Toggle() end
   elseif cmd == "talents" or cmd == "talent" or cmd == "spec" then
     if NS.Talents and NS.Talents.Toggle then NS.Talents:Toggle() end
   elseif cmd == "settings" or cmd == "opts" or cmd == "config" then

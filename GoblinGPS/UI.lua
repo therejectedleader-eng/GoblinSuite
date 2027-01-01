@@ -850,9 +850,12 @@ function UI:CreateFrame()
   self.listContent = content
   self.listRows = {}
 
-  -- Sleek XP/hr & Session Strip (18px)
-  local xpBar = CreateFrame("Frame", nil, body)
+  -- Sleek XP/hr & Session Strip (18px, clickable to open Gold Farm Tracker & Lockouts)
+  local xpBar = CreateFrame("Button", nil, body)
   xpBar:SetPoint("BOTTOMLEFT", 5, 3)
+  xpBar:SetScript("OnClick", function()
+    if NS.GoldTracker and NS.GoldTracker.Toggle then NS.GoldTracker:Toggle() end
+  end)
   xpBar:SetPoint("BOTTOMRIGHT", -5, 3)
   xpBar:SetHeight(17)
   MakeBackdrop(xpBar, { 0.06, 0.065, 0.08, 0.90 }, Z_BORDER)
@@ -1160,14 +1163,25 @@ function UI:RefreshXPBar()
     return
   end
   self.xpBar:Show()
+  if NS.GoldTracker and NS.GoldTracker.GetSessionStats then
+    local gst = NS.GoldTracker:GetSessionStats()
+    if gst.active then
+      local pTag = gst.paused and " (Paused)" or ""
+      local lPill = NS.GoldTracker:FormatLockoutPill()
+      self.xpLbl:SetText(string.format("|cff38d972GPH: %s/hr|r%s · %s · %s", NS:FormatMoneyPlain(gst.gph), pTag, gst.elapsedText, lPill))
+      return
+    end
+  end
   if NS.Features and NS.Features.GetXPStats then
     local st = NS.Features:GetXPStats()
+    local lCount = NS.GoldTracker and select(1, NS.GoldTracker:GetLockoutStatus()) or 0
+    local lSuffix = (lCount > 0 and NS.GoldTracker) and (" · " .. NS.GoldTracker:FormatLockoutPill()) or " · |cff8f96a8[GPH]|r"
     if st.level < st.maxLevel then
       local xph = st.xpPerHour >= 1000 and string.format("%.1fk", st.xpPerHour / 1000) or tostring(st.xpPerHour)
-      self.xpLbl:SetText(string.format("Lv %d · %d%% · %s XP/hr · Ding: %s", st.level, st.pct, xph, st.ttlText))
+      self.xpLbl:SetText(string.format("Lv %d · %d%% · %s XP/hr · Ding: %s%s", st.level, st.pct, xph, st.ttlText, lSuffix))
     else
       local sign = st.goldDelta >= 0 and "+" or ""
-      self.xpLbl:SetText(string.format("Lv %d · Session: %s%s", st.level, sign, NS:FormatMoneyPlain(st.goldDelta)))
+      self.xpLbl:SetText(string.format("Lv %d · Session: %s%s%s", st.level, sign, NS:FormatMoneyPlain(st.goldDelta), lSuffix))
     end
   end
 end

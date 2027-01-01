@@ -434,6 +434,7 @@ function UI:CreateMainFrame()
     { key = "de", label = "Disenchant Scan" },
     { key = "groups", label = "Groups / TSM" },
     { key = "crafting", label = "Crafting Profits" },
+    { key = "alts", label = "Alts & Worth" },
     { key = "accounting", label = "Accounting" },
     { key = "settings", label = "Settings" },
   }
@@ -470,6 +471,7 @@ function UI:CreateMainFrame()
   self:BuildScanTab(self.panels.de, "de")
   self:BuildGroupsTab(self.panels.groups)
   self:BuildCraftingTab(self.panels.crafting)
+  self:BuildAltsTab(self.panels.alts)
   self:BuildAccountingTab(self.panels.accounting)
   self:BuildSettingsTab(self.panels.settings)
 
@@ -574,6 +576,7 @@ function UI:RefreshActiveTab()
   end
   if k == "groups" and self.refreshGroups then self.refreshGroups() end
   if k == "crafting" and self.refreshCrafting then self.refreshCrafting() end
+  if k == "alts" and self.refreshAlts then self.refreshAlts() end
   if k == "accounting" and self.refreshAccounting then self.refreshAccounting() end
 end
 
@@ -3241,38 +3244,386 @@ function UI:BuildArbTab(panel)
   end
 end
 
--- ---------- Crafting Profits ----------
+-- ---------- Crafting Profits (Live AH + Cross-Alt Stock) ----------
 function UI:BuildCraftingTab(panel)
-  local lbl = MakeLabel(panel, "|cffffd100Crafting Profits (from Raspberry Pi 4 PriceData.lua)|r", "GameFontNormal")
+  self._craftProf = "All"
+  self._craftOnlyProfit = false
+
+  local lbl = MakeLabel(panel, "|cffffd100Crafting Profit Calculator|r |cff8f96a8(Live Pi AH + Account-Wide Mats)|r", "GameFontNormal")
   lbl:SetPoint("TOPLEFT", 4, -4)
 
-  local body = MakeLabel(panel, "", "GameFontNormalSmall")
-  body:SetPoint("TOPLEFT", lbl, "BOTTOMLEFT", 0, -16)
-  body:SetJustifyH("LEFT")
-  body:SetWidth(690)
+  local profs = { "All", "Tailoring", "Alchemy", "Blacksmithing", "Engineering", "Leatherworking" }
+  local profBtns = {}
+  local prev = nil
+  for _, pName in ipairs(profs) do
+    local w = pName == "All" and 44 or (pName == "Blacksmithing" and 94 or (pName == "Leatherworking" and 100 or 76))
+    local b = MakeButton(panel, pName, w, 22, function()
+      UI._craftProf = pName
+      if UI.refreshCrafting then UI.refreshCrafting() end
+    end, false)
+    if not prev then
+      b:SetPoint("TOPLEFT", 4, -28)
+    else
+      b:SetPoint("LEFT", prev, "RIGHT", 4, 0)
+    end
+    profBtns[pName] = b
+    prev = b
+  end
+
+  local cbProf = MakeCheckbox(panel, "Only Profitable", false, function(v)
+    UI._craftOnlyProfit = v and true or false
+    if UI.refreshCrafting then UI.refreshCrafting() end
+  end)
+  cbProf:SetPoint("LEFT", prev, "RIGHT", 10, 0)
+
+  local hdr = CreateFrame("Frame", nil, panel)
+  hdr:SetPoint("TOPLEFT", 4, -56)
+  hdr:SetPoint("TOPRIGHT", -4, -56)
+  hdr:SetHeight(20)
+  MakeBackdrop(hdr, BG_PANEL, BORDER)
+  local h1 = MakeLabel(hdr, "Recipe", "GameFontNormalSmall"); h1:SetPoint("LEFT", 8, 0)
+  local h2 = MakeLabel(hdr, "Craft Cost", "GameFontNormalSmall"); h2:SetPoint("LEFT", 250, 0)
+  local h3 = MakeLabel(hdr, "AH Sale", "GameFontNormalSmall"); h3:SetPoint("LEFT", 355, 0)
+  local h4 = MakeLabel(hdr, "Net Profit (ROI)", "GameFontNormalSmall"); h4:SetPoint("LEFT", 455, 0)
+  local h5 = MakeLabel(hdr, "Can Craft (Alts)", "GameFontNormalSmall"); h5:SetPoint("RIGHT", -10, 0)
+
+  local sf = CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate")
+  sf:SetPoint("TOPLEFT", 4, -80)
+  sf:SetPoint("BOTTOMRIGHT", -24, 6)
+  local content = CreateFrame("Frame", nil, sf)
+  content:SetSize(690, 1)
+  sf:SetScrollChild(content)
+  local rows = {}
 
   self.refreshCrafting = function()
     local fac = NS:GetActiveFaction()
-    lbl:SetText(string.format("|cffffd100Crafting Profits [%s]|r (from Raspberry Pi 4 PriceData.lua)", fac))
-    local ft = NS:GetFactionTable(fac)
-    local recipes = (ft and ft.recipes) or (GoblinPi_PriceData and GoblinPi_PriceData.recipes)
-    if not recipes or next(recipes) == nil then
-      body:SetText("No recipe data synced for " .. fac .. " yet. Run windows-sync\\sync_goblinpi.ps1 and /reload.")
-      return
+    lbl:SetText(string.format("|cffffd100Crafting Profit Calculator [%s]|r |cff8f96a8(Hover any row for reagent breakdown)|r", fac))
+    for pName, btn in pairs(profBtns) do
+      local act = (UI._craftProf == pName)
+      MakeBackdrop(btn, act and { 0.24, 0.19, 0.08, 1 } or BG_ROW, act and GOLD or BORDER)
+      btn.text:SetTextColor(act and 0.96 or 0.88, act and 0.77 or 0.89, act and 0.26 or 0.93)
     end
-    local sorted = {}
-    for _, r in pairs(recipes) do table.insert(sorted, r) end
-    table.sort(sorted, function(a, b) return (a.profit or 0) > (b.profit or 0) end)
-    local lines = {}
-    for _, r in ipairs(sorted) do
-      local pcol = (r.profit or 0) > 0 and "|cff2ecc71" or "|cffff5555"
-      table.insert(lines, string.format(
-        "%s |cffffd100%s|r (%s)  —  Cost: %s  |  Sale: %s  |  Profit: %s%s|r (%.0f%%)",
-        NS:FormatItemIconTag(r.out, 16), r.name, r.prof, NS:FormatMoneyPlain(r.cost), NS:FormatMoneyPlain(r.sale),
-        pcol, NS:FormatMoneyPlain(r.profit), r.roi or 0
+
+    local list = (NS.Crafting and NS.Crafting.EvaluateAll) and NS.Crafting:EvaluateAll(UI._craftProf, UI._craftOnlyProfit) or {}
+    for _, rf in ipairs(rows) do rf:Hide() end
+
+    for i, r in ipairs(list) do
+      local rf = rows[i]
+      if not rf then
+        rf = CreateFrame("Frame", nil, content)
+        rf:SetSize(686, 32)
+        MakeBackdrop(rf, BG_ROW, BORDER)
+        rf:EnableMouse(true)
+        rf._name = MakeLabel(rf, "", "GameFontNormalSmall")
+        rf._name:SetPoint("LEFT", 8, 0)
+        rf._name:SetWidth(236)
+        rf._name:SetJustifyH("LEFT")
+        rf._name:SetWordWrap(false)
+        rf._cost = MakeLabel(rf, "", "GameFontNormalSmall")
+        rf._cost:SetPoint("LEFT", 248, 0)
+        rf._cost:SetWidth(100)
+        rf._cost:SetJustifyH("LEFT")
+        rf._sale = MakeLabel(rf, "", "GameFontNormalSmall")
+        rf._sale:SetPoint("LEFT", 353, 0)
+        rf._sale:SetWidth(96)
+        rf._sale:SetJustifyH("LEFT")
+        rf._prof = MakeLabel(rf, "", "GameFontNormalSmall")
+        rf._prof:SetPoint("LEFT", 453, 0)
+        rf._prof:SetWidth(140)
+        rf._prof:SetJustifyH("LEFT")
+        rf._can = MakeLabel(rf, "", "GameFontNormalSmall")
+        rf._can:SetPoint("RIGHT", -10, 0)
+        rf._can:SetJustifyH("RIGHT")
+        rows[i] = rf
+      end
+      rf:SetPoint("TOPLEFT", 0, -(i - 1) * 34)
+      local iconTag = NS.FormatItemIconTag and NS:FormatItemIconTag(r.id, 14) or ""
+      rf._name:SetText(string.format("%s %s |cff8f96a8(%s)|r", iconTag, r.name or "?", (r.prof or ""):sub(1, 4)))
+      rf._cost:SetText(r.cost > 0 and NS:FormatMoneyPlain(r.cost) or "|cff707685no price|r")
+      rf._sale:SetText(r.sale > 0 and NS:FormatMoneyPlain(r.sale) or "|cff707685no price|r")
+      if r.missingPrice then
+        rf._prof:SetText("|cff707685Needs AH scan|r")
+      else
+        local pCol = r.profit > 0 and "|cff2ecc71+" or "|cffff5555"
+        rf._prof:SetText(string.format("%s%s|r (%.0f%%)", pCol, NS:FormatMoneyPlain(r.profit), r.roi or 0))
+      end
+      rf._can:SetText(r.craftable > 0 and ("|cff2ecc71" .. r.craftable .. " ready|r") or "|cff7076850|r")
+
+      rf:SetScript("OnEnter", function(self)
+        if not GameTooltip then return end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:ClearLines()
+        GameTooltip:AddLine(r.name .. " (" .. r.prof .. ")", 1, 0.82, 0)
+        if r.mats and #r.mats > 0 then
+          GameTooltip:AddLine("Reagents (Account-Wide Stock):", 0.75, 0.78, 0.85)
+          for _, m in ipairs(r.mats) do
+            local okCol = m.owned >= m.req and "|cff2ecc71" or "|cffff7777"
+            GameTooltip:AddDoubleLine(
+              string.format("  %dx %s (%s%d owned|r)", m.req, m.name, okCol, m.owned),
+              m.totalPrice > 0 and NS:FormatMoneyPlain(m.totalPrice) or "no price",
+              0.92, 0.93, 0.96, 1, 0.82, 0
+            )
+          end
+        end
+        GameTooltip:Show()
+      end)
+      rf:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
+      rf:Show()
+    end
+    content:SetHeight(math.max(60, #list * 34))
+  end
+end
+
+-- ---------- Alts & Worth (Account Net Worth, Global Alt Search, Post-Farm Bag Breakdown, Mail Rules) ----------
+function UI:BuildAltsTab(panel)
+  self._altsSub = "worth" -- "worth" | "bags" | "rules"
+  self._altSearchQuery = ""
+
+  local summary = MakeLabel(panel, "|cffffd100Account Net Worth|r", "GameFontNormal")
+  summary:SetPoint("TOPLEFT", 4, -4)
+  summary:SetJustifyH("LEFT")
+
+  local subBtns = {}
+  local subs = {
+    { key = "worth", label = "Characters & Alt Search", w = 156 },
+    { key = "bags",  label = "Post-Farm Bag Breakdown", w = 166 },
+    { key = "rules", label = "One-Click Mail Rules", w = 148 },
+  }
+  local prev = nil
+  for _, s in ipairs(subs) do
+    local b = MakeButton(panel, s.label, s.w, 24, function()
+      UI._altsSub = s.key
+      if UI.refreshAlts then UI.refreshAlts() end
+    end, false)
+    if not prev then b:SetPoint("TOPLEFT", 4, -28) else b:SetPoint("LEFT", prev, "RIGHT", 6, 0) end
+    subBtns[s.key] = b
+    prev = b
+  end
+
+  local body = CreateFrame("Frame", nil, panel)
+  body:SetPoint("TOPLEFT", 4, -60)
+  body:SetPoint("BOTTOMRIGHT", -4, 6)
+
+  -- Sub-panel 1: Characters & Global Alt Item Search
+  local worthP = CreateFrame("Frame", nil, body)
+  worthP:SetAllPoints()
+
+  local charListLbl = MakeLabel(worthP, "", "GameFontNormalSmall")
+  charListLbl:SetPoint("TOPLEFT", 4, -2)
+  charListLbl:SetWidth(695)
+  charListLbl:SetJustifyH("LEFT")
+  charListLbl:SetWordWrap(true)
+
+  local searchLbl = MakeLabel(worthP, "|cffffd100Search All Alts:|r", "GameFontNormalSmall")
+  searchLbl:SetPoint("TOPLEFT", 4, -126)
+
+  local searchEB = MakeInput(worthP, 260, "", function(txt)
+    UI._altSearchQuery = txt or ""
+    if UI.refreshAlts then UI.refreshAlts() end
+  end)
+  searchEB:SetPoint("LEFT", searchLbl, "RIGHT", 10, 0)
+  searchEB:SetScript("OnTextChanged", function(self, userInput)
+    if userInput then
+      UI._altSearchQuery = self:GetText() or ""
+      if UI.refreshAlts then UI.refreshAlts() end
+    end
+  end)
+
+  local wSF = CreateFrame("ScrollFrame", nil, worthP, "UIPanelScrollFrameTemplate")
+  wSF:SetPoint("TOPLEFT", 0, -156)
+  wSF:SetPoint("BOTTOMRIGHT", -22, 4)
+  local wContent = CreateFrame("Frame", nil, wSF)
+  wContent:SetSize(680, 1)
+  wSF:SetScrollChild(wContent)
+  local wRows = {}
+
+  -- Sub-panel 2: Post-Farm Bag Breakdown
+  local bagsP = CreateFrame("Frame", nil, body)
+  bagsP:SetAllPoints()
+  bagsP:Hide()
+
+  local bagSumLbl = MakeLabel(bagsP, "", "GameFontNormal")
+  bagSumLbl:SetPoint("TOPLEFT", 4, -2)
+  bagSumLbl:SetJustifyH("LEFT")
+
+  local goPostBtn = MakeButton(bagsP, "Open Post / Sell", 120, 22, function() UI:ShowTab("post") end, true)
+  goPostBtn:SetPoint("TOPRIGHT", -4, -2)
+
+  local bSF = CreateFrame("ScrollFrame", nil, bagsP, "UIPanelScrollFrameTemplate")
+  bSF:SetPoint("TOPLEFT", 0, -32)
+  bSF:SetPoint("BOTTOMRIGHT", -22, 4)
+  local bContent = CreateFrame("Frame", nil, bSF)
+  bContent:SetSize(680, 1)
+  bSF:SetScrollChild(bContent)
+  local bRows = {}
+
+  -- Sub-panel 3: One-Click Mail Rules
+  local rulesP = CreateFrame("Frame", nil, body)
+  rulesP:SetAllPoints()
+  rulesP:Hide()
+
+  local rHint = MakeLabel(rulesP, "Match item name (e.g. |cffffd100Runecloth|r), ItemID, or special keywords: |cff5dade2BOE_GREENS|r, |cff5dade2BOE_BLUES|r, |cff5dade2CLOTH|r", "GameFontNormalSmall")
+  rHint:SetPoint("TOPLEFT", 4, -2)
+
+  local patLbl = MakeLabel(rulesP, "Item / Keyword:", "GameFontNormalSmall")
+  patLbl:SetPoint("TOPLEFT", 4, -28)
+  local patEB = MakeInput(rulesP, 180, "", nil)
+  patEB:SetPoint("LEFT", patLbl, "RIGHT", 8, 0)
+
+  local toLbl = MakeLabel(rulesP, "Send To Alt:", "GameFontNormalSmall")
+  toLbl:SetPoint("LEFT", patEB, "RIGHT", 14, 0)
+  local toEB = MakeInput(rulesP, 140, "", nil)
+  toEB:SetPoint("LEFT", toLbl, "RIGHT", 8, 0)
+
+  local addRuleBtn = MakeButton(rulesP, "Add Rule", 84, 22, function()
+    if NS.Inventory and NS.Inventory:AddMailRule(patEB:GetText(), toEB:GetText()) then
+      patEB:SetText("")
+      toEB:SetText("")
+      if UI.refreshAlts then UI.refreshAlts() end
+    end
+  end, true)
+  addRuleBtn:SetPoint("LEFT", toEB, "RIGHT", 10, 0)
+
+  local rSF = CreateFrame("ScrollFrame", nil, rulesP, "UIPanelScrollFrameTemplate")
+  rSF:SetPoint("TOPLEFT", 0, -60)
+  rSF:SetPoint("BOTTOMRIGHT", -22, 4)
+  local rContent = CreateFrame("Frame", nil, rSF)
+  rContent:SetSize(680, 1)
+  rSF:SetScrollChild(rContent)
+  local rRows = {}
+
+  self.refreshAlts = function()
+    for k, b in pairs(subBtns) do
+      local act = (UI._altsSub == k)
+      MakeBackdrop(b, act and { 0.24, 0.19, 0.08, 1 } or BG_ROW, act and GOLD or BORDER)
+      b.text:SetTextColor(act and 0.96 or 0.88, act and 0.77 or 0.89, act and 0.26 or 0.93)
+    end
+    worthP:SetShown(UI._altsSub == "worth")
+    bagsP:SetShown(UI._altsSub == "bags")
+    rulesP:SetShown(UI._altsSub == "rules")
+
+    local nw = (NS.Inventory and NS.Inventory.GetAccountNetWorth) and NS.Inventory:GetAccountNetWorth() or { chars = {}, totalGold = 0, totalInvValue = 0, grandTotal = 0 }
+    summary:SetText(string.format(
+      "|cffffd100Account Gold:|r %s   |cffffd100Bags/Bank AH Value:|r %s   |cffffd100Total Net Worth:|r |cff2ecc71%s|r",
+      NS:FormatMoneyPlain(nw.totalGold), NS:FormatMoneyPlain(nw.totalInvValue), NS:FormatMoneyPlain(nw.grandTotal)
+    ))
+
+    if UI._altsSub == "worth" then
+      local cLines = {}
+      for i = 1, math.min(6, #nw.chars) do
+        local c = nw.chars[i]
+        local hex = NS.Inventory:GetClassColorHex(c.class)
+        cLines[#cLines + 1] = string.format(
+          "|cff%s%s|r  —  Gold: |cffffd100%s|r  |  Items: |cff5dade2%s|r  |  Total: |cff2ecc71%s|r",
+          hex, c.name, NS:FormatMoneyPlain(c.gold), NS:FormatMoneyPlain(c.invValue), NS:FormatMoneyPlain(c.total)
+        )
+      end
+      charListLbl:SetText(#cLines > 0 and table.concat(cLines, "\n") or "Log into your alts once to populate Account Net Worth.")
+
+      local results = NS.Inventory:SearchAllAlts(UI._altSearchQuery)
+      for _, rf in ipairs(wRows) do rf:Hide() end
+      local showMax = math.min(40, #results)
+      for i = 1, showMax do
+        local item = results[i]
+        local rf = wRows[i]
+        if not rf then
+          rf = CreateFrame("Frame", nil, wContent)
+          rf:SetSize(674, 28)
+          MakeBackdrop(rf, BG_ROW, BORDER)
+          rf._name = MakeLabel(rf, "", "GameFontNormalSmall")
+          rf._name:SetPoint("LEFT", 8, 0)
+          rf._name:SetWidth(230)
+          rf._name:SetJustifyH("LEFT")
+          rf._name:SetWordWrap(false)
+          rf._who = MakeLabel(rf, "", "GameFontNormalSmall")
+          rf._who:SetPoint("LEFT", 244, 0)
+          rf._who:SetWidth(310)
+          rf._who:SetJustifyH("LEFT")
+          rf._who:SetWordWrap(false)
+          rf._val = MakeLabel(rf, "", "GameFontNormalSmall")
+          rf._val:SetPoint("RIGHT", -8, 0)
+          rf._val:SetJustifyH("RIGHT")
+          wRows[i] = rf
+        end
+        rf:SetPoint("TOPLEFT", 0, -(i - 1) * 30)
+        rf._name:SetText(string.format("%s x%d", item.name, item.total))
+        local whoParts = {}
+        for _, ch in ipairs(item.chars) do
+          local hex = NS.Inventory:GetClassColorHex(ch.class)
+          whoParts[#whoParts + 1] = string.format("|cff%s%s|r:%d", hex, ch.name, ch.total)
+        end
+        rf._who:SetText(table.concat(whoParts, " · "))
+        rf._val:SetText(item.totalVal > 0 and NS:FormatMoneyPlain(item.totalVal) or "")
+        rf:Show()
+      end
+      wContent:SetHeight(math.max(40, showMax * 30))
+
+    elseif UI._altsSub == "bags" then
+      local br = NS.Inventory:GetBagBreakdown()
+      bagSumLbl:SetText(string.format(
+        "|cff2ecc71Auction:|r %s   |cff5dade2Disenchant:|r %s   |cfff39c12Vendor:|r %s   |cffffd100Total:|r %s",
+        NS:FormatMoneyPlain(br.auctionVal), NS:FormatMoneyPlain(br.deVal), NS:FormatMoneyPlain(br.vendorVal), NS:FormatMoneyPlain(br.totalVal)
       ))
+      for _, rf in ipairs(bRows) do rf:Hide() end
+      local showMax = math.min(50, #br.items)
+      for i = 1, showMax do
+        local it = br.items[i]
+        local rf = bRows[i]
+        if not rf then
+          rf = CreateFrame("Frame", nil, bContent)
+          rf:SetSize(674, 28)
+          MakeBackdrop(rf, BG_ROW, BORDER)
+          rf._act = MakeLabel(rf, "", "GameFontNormalSmall")
+          rf._act:SetPoint("LEFT", 8, 0)
+          rf._act:SetWidth(74)
+          rf._act:SetJustifyH("LEFT")
+          rf._name = MakeLabel(rf, "", "GameFontNormalSmall")
+          rf._name:SetPoint("LEFT", 86, 0)
+          rf._name:SetWidth(420)
+          rf._name:SetJustifyH("LEFT")
+          rf._name:SetWordWrap(false)
+          rf._val = MakeLabel(rf, "", "GameFontNormalSmall")
+          rf._val:SetPoint("RIGHT", -8, 0)
+          rf._val:SetJustifyH("RIGHT")
+          bRows[i] = rf
+        end
+        rf:SetPoint("TOPLEFT", 0, -(i - 1) * 30)
+        local aCol = it.action == "AUCTION" and "|cff2ecc71" or (it.action == "DE" and "|cff5dade2" or "|cfff39c12")
+        rf._act:SetText(aCol .. "[" .. it.action .. "]|r")
+        rf._name:SetText(string.format("%s x%d", it.name, it.qty))
+        rf._val:SetText(NS:FormatMoneyPlain(it.value))
+        rf:Show()
+      end
+      bContent:SetHeight(math.max(40, showMax * 30))
+
+    elseif UI._altsSub == "rules" then
+      local rules = NS.Inventory:GetMailRules()
+      for _, rf in ipairs(rRows) do rf:Hide() end
+      for i, rule in ipairs(rules) do
+        local rf = rRows[i]
+        if not rf then
+          rf = CreateFrame("Frame", nil, rContent)
+          rf:SetSize(674, 30)
+          MakeBackdrop(rf, BG_ROW, BORDER)
+          rf._txt = MakeLabel(rf, "", "GameFontNormalSmall")
+          rf._txt:SetPoint("LEFT", 8, 0)
+          rf._txt:SetWidth(480)
+          rf._txt:SetJustifyH("LEFT")
+          rf._del = MakeButton(rf, "Remove", 68, 22, nil, false)
+          rf._del:SetPoint("RIGHT", -8, 0)
+          rRows[i] = rf
+        end
+        rf:SetPoint("TOPLEFT", 0, -(i - 1) * 32)
+        local matches = NS.Inventory:GetMatchingBagSlotsForRule(rule)
+        rf._txt:SetText(string.format("|cffffd100%s|r  ->  |cff5dade2%s|r   |cff8f96a8(%d stack(s) in bags right now)|r", rule.pattern, rule.to, #matches))
+        rf._del:SetScript("OnClick", function()
+          NS.Inventory:RemoveMailRule(i)
+          UI.refreshAlts()
+        end)
+        rf:Show()
+      end
+      rContent:SetHeight(math.max(40, #rules * 32))
     end
-    body:SetText(table.concat(lines, "\n\n"))
   end
 end
 
