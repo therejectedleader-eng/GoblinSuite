@@ -94,7 +94,7 @@ Travel.ZONES = {
   -- Eastern Kingdoms: South
   [1429] = {
     name = "Elwynn Forest", cont = "EK", region = "south_ek",
-    fpHorde = { name = "Stonard (Swamp of Sorrows)", mapID = 1435, x = 0.461, y = 0.548 },
+    fpHorde = { name = "Grom'gol Base Camp (STV)", mapID = 1434, x = 0.325, y = 0.294 },
     fpAlliance = { name = "Stormwind City", mapID = 1453, x = 0.663, y = 0.621 },
   },
   [1453] = {
@@ -330,6 +330,14 @@ local BIND_MAP_MATCHES = {
   { pat = "hammerfall", mapID = 1417 },
   { pat = "refuge pointe", mapID = 1417 },
   { pat = "sun rock", mapID = 1442 },
+  { pat = "bloodvenom", mapID = 1448 },
+  { pat = "talonbranch", mapID = 1448 },
+  { pat = "splintertree", mapID = 1440 },
+  { pat = "zoram'gar", mapID = 1440 },
+  { pat = "camp taurajo", mapID = 1413 },
+  { pat = "freewind", mapID = 1441 },
+  { pat = "nethergarde", mapID = 1419 },
+  { pat = "thorium point", mapID = 1427 },
   { pat = "rog'mar", mapID = 2548 },
   { pat = "farholde", mapID = 2548 },
   { pat = "powderfuse", mapID = 2548 },

@@ -155,6 +155,57 @@ function NS:RegisterGoldFarmingGuides()
     },
   })
 
+  -- 7. Zul'Farrak (Zombie Graveyard Solo)
+  NS:RegisterGuide({
+    id = "gold_area_zf",
+    title = "[ZF · Mage/Pal] Zul'Farrak Graveyard Solo",
+    category = "Gold Farming",
+    goldClasses = { "MAGE", "PALADIN" },
+    minLevel = 44,
+    maxLevel = 60,
+    desc = "Private Instance (Zero Competition) | Frost Mage or Prot Paladin | Consistent raw gold, Mageweave Cloth, greens & blues!",
+    steps = {
+      {
+        tag = "GOLD", action = "goto", title = "Fly to Gadgetzan & Prep (Tanaris)",
+        text = "Fly to Gadgetzan (Tanaris 51.6, 25.5), repair, vendor & clear 40+ bag slots. Frost Mage: Imp. Blizzard + Ice Barrier. Prot Pal: Consecration + BoS + Shield Spike.",
+        waypoint = { mapID = 1446, x = 0.516, y = 0.255, label = "Gadgetzan FP & Repair" },
+      },
+      {
+        tag = "GOTO", action = "goto", title = "Enter Zul'Farrak (38.7, 20.0 Tanaris)",
+        text = "Ride northwest from Gadgetzan into the Zul'Farrak entrance portal (38.7, 20.0 Tanaris).",
+        waypoint = { mapID = 1446, x = 0.387, y = 0.200, label = "Zul'Farrak Entrance" },
+      },
+      {
+        tag = "GOLD", action = "objective", title = "Clear Graveyard Zombies & Scarabs — Reset",
+        text = "Ride straight to the Graveyard, open all shallow graves in 1-2 big pulls, AoE down for guaranteed raw silver, Mageweave Cloth, vendor weapons & BoE greens/blues. Reset outside (watch 5/hr timer in /ggps farm!).",
+        waypoint = { mapID = 1446, x = 0.387, y = 0.200, label = "ZF Zombie Graveyard" },
+      },
+    },
+  })
+
+  -- 8. Stratholme Live (Righteous Orbs — Duo / Small Group)
+  NS:RegisterGuide({
+    id = "gold_area_strat_live",
+    title = "[Strat Live · Tank/Healer/Group] Stratholme Live (Righteous Orbs)",
+    category = "Gold Farming",
+    goldClasses = { "ALL", "PALADIN", "WARRIOR", "PRIEST", "DRUID", "SHAMAN", "MAGE", "WARLOCK", "ROGUE", "HUNTER" },
+    minLevel = 58,
+    maxLevel = 60,
+    desc = "Private Instance (2-5 Players) | Tank + Healer + DPS | #1 farm for Righteous Orbs (Crusader), Runecloth & BoE Epics!",
+    steps = {
+      {
+        tag = "GOLD", action = "goto", title = "Fly to Light's Hope Chapel & Form Group (EPL)",
+        text = "Fly to Light's Hope Chapel (EPL 80.2, 57.0), repair & grab a Tank + Healer (+ DPS). Agree on '1st Orb HR' or Round-Robin Orbs before pulling!",
+        waypoint = { mapID = 1423, x = 0.802, y = 0.570, label = "Light's Hope Chapel FP" },
+      },
+      {
+        tag = "GOLD", action = "objective", title = "Enter Stratholme Main Gate (30.8, 14.4 EPL)",
+        text = "Enter the Scarlet / Live side main gate (30.8, 14.4 EPL) and clear up to Cannon Master Willey / Balnazzar. Every Scarlet pack can drop Righteous Orbs + Runecloth + Lv 57-60 epics!",
+        waypoint = { mapID = 1423, x = 0.308, y = 0.144, label = "Stratholme Main Gate (Live)" },
+      },
+    },
+  })
+
   -- =========================================================================
   -- OPEN-WORLD FARMING AREAS (1 GUIDE PER SPOT)
   -- =========================================================================
@@ -385,6 +436,172 @@ function NS:RegisterGoldFarmingGuides()
         tag = "GOLD", action = "objective", title = "Farm Elemental Earth & Solid Stone",
         text = "Clear Greater Rock Elementals for Elemental Earth (always in high raid demand!) and Solid Stone — list straight through GoblinPi Post/Sell.",
         waypoint = { mapID = 1418, x = 0.170, y = 0.780, label = "Rock Elemental Valley" },
+      },
+    },
+  })
+
+  -- 16. EPL — Plaguewood (Lv 57-60 Undead & BoE Epics)
+  NS:RegisterGuide({
+    id = "gold_area_plaguewood",
+    title = "[EPL · Pal/Any 60] Plaguewood (Lv 57-60 Epics)",
+    category = "Gold Farming",
+    goldClasses = { "ALL", "PALADIN", "MAGE", "WARLOCK", "HUNTER", "WARRIOR", "ROGUE", "PRIEST", "DRUID", "SHAMAN" },
+    minLevel = 57,
+    maxLevel = 60,
+    desc = "Top Undead BoE Epic Bracket (Lv 57-60) | Prot Pal AoE or Any 60 | Hand of Edward the Odd, Cloudkeepers, Runecloth & Scourgestones!",
+    steps = {
+      {
+        tag = "GOTO", action = "goto", title = "Travel to Northern Plaguewood (32.0, 26.0 EPL)",
+        text = "Fly to Light's Hope Chapel (EPL) and ride northwest into Plaguewood (32.0, 26.0). Focus on the north/west half toward Stratholme where mob levels stay 57-60!",
+        waypoint = { mapID = 1423, x = 0.320, y = 0.260, label = "EPL — Plaguewood (Lv 57-60)" },
+      },
+      {
+        tag = "GOLD", action = "objective", title = "Farm Skeletal Warlords, Flayers & Horrors",
+        text = "Pull melee Undead (Skeletal Warlords 57-58, Plagueborn Horrors 58-60, Ghoul Flayers) for Lv 57-60 BoE epics (Hand of Edward the Odd, Cloudkeepers), Runecloth & Invader's Scourgestones. Dodge roaming elites (Borelgore / Nerubian Overseer) & Eyeless Watchers!",
+        waypoint = { mapID = 1423, x = 0.350, y = 0.240, label = "Plaguewood -> Strat Approach" },
+      },
+    },
+  })
+
+  -- 17. EPL — Corin's Crossing (Dense Undead & Runecloth)
+  NS:RegisterGuide({
+    id = "gold_area_corins_crossing",
+    title = "[EPL · Pal/Mage/Any] Corin's Crossing (Undead)",
+    category = "Gold Farming",
+    goldClasses = { "ALL", "PALADIN", "MAGE" },
+    minLevel = 55,
+    maxLevel = 60,
+    desc = "Fast Open-World Undead | Prot Pal AoE, Frost Mage or Any 60 | High-density Ghouls, Runecloth, Scourgestones & fast Light's Hope vendor!",
+    steps = {
+      {
+        tag = "GOTO", action = "goto", title = "Travel to Corin's Crossing (57.0, 62.0 EPL)",
+        text = "Fly to Light's Hope Chapel (EPL) and ride southwest to Corin's Crossing (57.0, 62.0) — 1 minute from vendor & repair.",
+        waypoint = { mapID = 1423, x = 0.570, y = 0.620, label = "EPL — Corin's Crossing" },
+      },
+      {
+        tag = "GOLD", action = "objective", title = "Loop Town Ruins for Ghouls & Skeletons",
+        text = "Chain-pull melee Undead around the ruined houses for steady Runecloth, Invader's Scourgestones & world BoE drops. Watch for Banshee silences and Deathsingers.",
+        waypoint = { mapID = 1423, x = 0.570, y = 0.620, label = "Corin's Crossing Loop" },
+      },
+    },
+  })
+
+  -- 18. Winterspring — Frostwhisper Gorge (Demons & Eye of Shadow)
+  NS:RegisterGuide({
+    id = "gold_area_frostwhisper",
+    title = "[Winterspring · Any 60] Frostwhisper Gorge (Demons)",
+    category = "Gold Farming",
+    goldClasses = { "ALL", "HUNTER", "WARLOCK", "PALADIN", "MAGE" },
+    minLevel = 58,
+    maxLevel = 60,
+    desc = "High-Value Elite/Demon Spot | Geared 60 or Duo | Eye of Shadow, Felcloth, Demonic Runes & Rich Thorium Veins!",
+    steps = {
+      {
+        tag = "GOTO", action = "goto", title = "Travel South from Everlook to Frostwhisper Gorge (60.0, 74.0)",
+        text = "Fly to Everlook (Winterspring 60.5, 36.3) and ride south across the bridge into Frostwhisper Gorge / Darkwhisper Gorge (60.0, 74.0).",
+        waypoint = { mapID = 1452, x = 0.600, y = 0.740, label = "Winterspring — Frostwhisper Gorge" },
+      },
+      {
+        tag = "GOLD", action = "objective", title = "Farm Demons & Frostmaul Giants + Rich Thorium",
+        text = "Kill Hederine Demons for Eye of Shadow (huge Priest epic staff drop!), Felcloth & Demonic Runes, or Frostmaul Giants for Frostmaul E'ko — grab every Rich Thorium Vein in the gorge!",
+        waypoint = { mapID = 1452, x = 0.590, y = 0.790, label = "Darkwhisper Gorge Demons" },
+      },
+    },
+  })
+
+  -- 19. Azshara — Legashi Satyrs & Bay of Storms (Felcloth / Golden Pearls / Water)
+  NS:RegisterGuide({
+    id = "gold_area_azshara",
+    title = "[Azshara · Any 60] Legashi Satyrs & Bay of Storms",
+    category = "Gold Farming",
+    goldClasses = { "ALL" },
+    minLevel = 52,
+    maxLevel = 60,
+    desc = "Quiet Open-World | Any Class/Spec | Felcloth, Demonic Runes, Runecloth, Golden Pearls (Naga) & Essence of Water!",
+    steps = {
+      {
+        tag = "GOTO", action = "goto", title = "Travel to Legashi Encampment (52.0, 22.0 Azshara)",
+        text = "Fly to Valormok (Horde, Azshara 22.0, 49.6) or Talrendis Point (Alliance) and ride northeast to the Legashi Satyr camps (52.0, 22.0).",
+        waypoint = { mapID = 1447, x = 0.520, y = 0.220, label = "Azshara — Legashi Satyrs" },
+      },
+      {
+        tag = "GOLD", action = "objective", title = "Farm Satyrs (Felcloth) or Bay of Storms Naga (Golden Pearls)",
+        text = "Clear Legashi Satyrs for Felcloth, Demonic Runes & Runecloth, or head south to the Ruins of Eldarath / Bay of Storms coast (56.0, 56.0) for Golden Pearls (Big-mouth Clams) & Essence of Water!",
+        waypoint = { mapID = 1447, x = 0.560, y = 0.560, label = "Azshara — Bay of Storms" },
+      },
+    },
+  })
+
+  -- 20. Un'Goro Crater — Devilsaurs & Elemental Fire
+  NS:RegisterGuide({
+    id = "gold_area_ungoro",
+    title = "[Un'Goro · Skinner/Any] Devilsaurs & Elemental Fire",
+    category = "Gold Farming",
+    goldClasses = { "ALL" },
+    minLevel = 53,
+    maxLevel = 60,
+    desc = "High-Demand Raid Mats | Skinning 300 (Devilsaur Leather) or Any Class (Elemental Fire) | Plus Rich Thorium & Mountain Silversage!",
+    steps = {
+      {
+        tag = "GOTO", action = "goto", title = "Fly to Marshal's Refuge (Un'Goro Crater)",
+        text = "Fly to Marshal's Refuge (45.2, 5.8 Un'Goro) and ride south toward Fire Plume Ridge (50.0, 48.0).",
+        waypoint = { mapID = 1449, x = 0.500, y = 0.480, label = "Un'Goro — Fire Plume Ridge" },
+      },
+      {
+        tag = "GOLD", action = "objective", title = "Farm Fire Elementals & Patrol Devilsaur Spawns",
+        text = "Kill Scorching/Living Blaze elementals on Fire Plume Ridge for Elemental Fire & Heart of Fire, and circle the outer crater for Devilsaurs (Skinning 300 -> Devilsaur Leather) and Rich Thorium Veins!",
+        waypoint = { mapID = 1449, x = 0.490, y = 0.520, label = "Un'Goro — Devilsaur & Fire Loop" },
+      },
+    },
+  })
+
+  -- 21. Arathi Highlands — Elemental Circles (Lv 40+ Alts)
+  NS:RegisterGuide({
+    id = "gold_area_arathi_elem",
+    title = "[Arathi · Lv 40+ Any] Elemental Circles (Fire & Earth)",
+    category = "Gold Farming",
+    goldClasses = { "ALL" },
+    minLevel = 38,
+    maxLevel = 60,
+    desc = "Chill Mid-Level Farm | Any Class Lv 40-60 | Elemental Fire (Circle of Outer Binding) & Elemental Earth (Circle of East Binding)!",
+    steps = {
+      {
+        tag = "GOTO", action = "goto", title = "Travel to Circle of Outer Binding (52.0, 50.0 Arathi)",
+        text = "Fly to Hammerfall (Horde, 73.0, 32.7) or Refuge Pointe (Alliance, 45.8, 46.1) and ride to the Circle of Outer Binding (52.0, 50.0 Arathi).",
+        waypoint = { mapID = 1417, x = 0.520, y = 0.500, label = "Arathi — Circle of Outer Binding" },
+      },
+      {
+        tag = "GOLD", action = "objective", title = "Bounce Between Fire & Earth Elemental Circles",
+        text = "Clear Burning Exiles (Elemental Fire) at Outer Binding, then ride east to Circle of East Binding (66.5, 30.0) for Rumbling Exiles (Elemental Earth) while respawns pop!",
+        waypoint = { mapID = 1417, x = 0.665, y = 0.300, label = "Arathi — Circle of East Binding" },
+      },
+    },
+  })
+
+  -- 22. Herbalism Circuit — Black Lotus, Plaguebloom & Dreamfoil
+  NS:RegisterGuide({
+    id = "gold_area_herb_circuit",
+    title = "[Herbalism 275+ · Any Class] Black Lotus & Plaguebloom",
+    category = "Gold Farming",
+    goldClasses = { "ALL" },
+    minLevel = 55,
+    maxLevel = 60,
+    desc = "Gathering Loop | Any Class w/ Herbalism 275+ | Gear: Mount + Carrot/Mithril Spurs | Plaguebloom, Dreamfoil, Icecap & Black Lotus!",
+    steps = {
+      {
+        tag = "GOLD", action = "goto", title = "EPL Loop: Plaguebloom, Dreamfoil & Black Lotus",
+        text = "Equip Carrot on a Stick + Mithril Spurs. Sweep EPL perimeter (Noxious Glade -> Zul'Mashar -> Plaguewood -> Darrowshire) for Plaguebloom, Mountain Silversage, Dreamfoil & Black Lotus spawns.",
+        waypoint = { mapID = 1423, x = 0.680, y = 0.360, label = "EPL — Plaguebloom Circuit" },
+      },
+      {
+        tag = "GOLD", action = "goto", title = "Winterspring Loop: Icecap & Mountain Silversage",
+        text = "If EPL is crowded, fly to Everlook and circle Ice Thistle Hills -> Owl Wing Thicket -> Frostwhisper Gorge for Icecap, Mountain Silversage & Black Lotus.",
+        waypoint = { mapID = 1452, x = 0.650, y = 0.450, label = "Winterspring — Icecap Loop" },
+      },
+      {
+        tag = "GOLD", action = "goto", title = "Burning Steppes Loop: Dreamfoil & Black Lotus",
+        text = "Circle Dreadmaul Rock -> Ruins of Thaurissan -> Altar of Storms (Burning Steppes) for Dreamfoil, Mountain Silversage & Black Lotus.",
+        waypoint = { mapID = 1428, x = 0.720, y = 0.420, label = "Burning Steppes — Herb Loop" },
       },
     },
   })
