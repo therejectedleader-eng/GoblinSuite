@@ -218,7 +218,7 @@ function NS:RegisterGoldFarmingGuides()
     goldClasses = { "ALL" },
     minLevel = 56,
     maxLevel = 60,
-    desc = "Easy Open-World | Any Class/Spec | Gear: Fresh 60 greens/blues | #1 easiest farm for Formula: Enchant Weapon - Crusader!",
+    desc = "Enemies: Scarlet Spellbinder (57-58), Scarlet Hunter/Worker (56-57) | Drops: Crusader Formula, Edward's, Cloudkeepers & Skullflame.",
     steps = {
       {
         tag = "GOLD", action = "goto", title = "Travel to Scarlet Watchtower (55.0, 23.0 WPL)",
@@ -226,8 +226,8 @@ function NS:RegisterGoldFarmingGuides()
         waypoint = { mapID = 1422, x = 0.550, y = 0.230, label = "Scarlet Spellbinder Tower" },
       },
       {
-        tag = "GOLD", action = "objective", title = "Farm Non-Elite Scarlet Spellbinders",
-        text = "Kill every Scarlet Spellbinder around the tower and along the road south of it — they are non-elite lvl 57-58 and drop Formula: Enchant Weapon - Crusader plus Runecloth & greens!",
+        tag = "GOLD", action = "objective", title = "Farm Scarlet Spellbinders (Lv 57-58)",
+        text = "Enemies: Scarlet Spellbinder (57-58, Arcanist/Fireball), Scarlet Worker/Hunter (56-57) along the road.\nDrops: Formula: Enchant Weapon - Crusader (Spellbinders only!), Runecloth, Major Mana Pots. Lv 57-58 BoE Epics: Hand of Edward the Odd, Cloudkeeper Legplates, Skullflame Shield, Krol Blade & Destiny.",
         waypoint = { mapID = 1422, x = 0.550, y = 0.230, label = "Scarlet Spellbinders" },
       },
     },
@@ -241,7 +241,7 @@ function NS:RegisterGoldFarmingGuides()
     goldClasses = { "PALADIN", "WARRIOR", "ROGUE", "SHAMAN", "DRUID", "ALL" },
     minLevel = 56,
     maxLevel = 60,
-    desc = "Easy-Medium Open-World | Prot Pal AoE or Melee/DPS | Gear: Dungeon blues/plate | Runecloth, Rich Thorium & Skullflame/Destiny.",
+    desc = "Enemies: Scarlet Worker (56-57) + Scarlet Elites (56-61) | Drops: Rich Thorium, Runecloth, Skullflame, Edward's & Teebu's (60+).",
     steps = {
       {
         tag = "GOLD", action = "goto", title = "Enter Hearthglen Lumber Mill (45.5, 16.5 WPL)",
@@ -249,14 +249,14 @@ function NS:RegisterGoldFarmingGuides()
         waypoint = { mapID = 1422, x = 0.455, y = 0.165, label = "Hearthglen — Scarlet Workers" },
       },
       {
-        tag = "GOLD", action = "objective", title = "AoE Scarlet Workers & Loop Mine for Rich Thorium",
-        text = "Pull non-elite Scarlet Workers (fast kills, Runecloth, Skullflame Shield / Destiny / Stockade Pauldrons eligible). Skip solo Scarlet Paladins (bubble slows you down), LoS Scarlet Magi around buildings, and check the mine & courtyard for Rich Thorium + Chests.",
+        tag = "GOLD", action = "objective", title = "AoE Scarlet Workers (56-57) & Mine Rich Thorium",
+        text = "Enemies: Scarlet Worker (56-57 non-elite); Elites: Scarlet Paladin/Cleric (56-58), Scarlet Magus (58-59), Cavalier/Protector (58-60), High Protector Lorik (61).\nDrops: Runecloth, Rich Thorium (Arcane Crystal). Lv 56 Workers roll Skullflame/Krol Blade/Destiny; Lv 57-61 mobs also roll Hand of Edward the Odd, Cloudkeepers & Teebu's (60+ elites).",
         waypoint = { mapID = 1422, x = 0.425, y = 0.135, label = "Hearthglen Mine & Thorium" },
       },
     },
   })
 
-  -- 8. WPL — The Weeping Cave (All-Melee Slimes & Behemoths)
+  -- 8. WPL — The Weeping Cave (All-Melee Slimes, Horrors & Behemoths)
   NS:RegisterGuide({
     id = "gold_area_weeping_cave",
     title = "[WPL · Any Class] The Weeping Cave (All-Melee)",
@@ -264,7 +264,7 @@ function NS:RegisterGoldFarmingGuides()
     goldClasses = { "ALL" },
     minLevel = 54,
     maxLevel = 60,
-    desc = "Very Easy & Quiet | Any Class/Spec | Gear: Greens/Blues OK | Zero casters! Oozing Bags (Disgusting Oozeling), Behemoths & Thorium.",
+    desc = "Enemies: Rotting Slime (54-55), Stitched Horror (55-57), Rotting Behemoth (58-59) | Drops: Oozing Bag (Oozeling), Thorium, Skullflame & Edward's.",
     steps = {
       {
         tag = "GOLD", action = "goto", title = "Travel to The Weeping Cave (63.5, 40.5 WPL)",
@@ -272,8 +272,8 @@ function NS:RegisterGoldFarmingGuides()
         waypoint = { mapID = 1422, x = 0.635, y = 0.405, label = "The Weeping Cave Entrance" },
       },
       {
-        tag = "GOLD", action = "objective", title = "Clear Slimes, Horrors & Rotting Behemoths",
-        text = "Kill Rotting Slimes for Oozing Bags (Disgusting Oozeling pet chance!), Horrors, and lvl 55-57 Rotting Behemoths in the back. Cleanse disease/poison stacks and mine every Thorium Vein + Solid Chest inside.",
+        tag = "GOLD", action = "objective", title = "Clear Slimes (54-55), Horrors (55-57) & Behemoths (58-59)",
+        text = "Enemies: Rotting Slime (54-55), Stitched Horror (55-57), Rotting Behemoth (58-59, back of cave).\nDrops: Oozing Bag -> Disgusting Oozeling pet (Slimes), Thorium & Solid Chests. Lv 54-56 mobs roll Krol Blade, Stockade Pauldrons, Freezing Band & Skullflame Shield; Lv 57-59 Horrors/Behemoths roll Hand of Edward the Odd & Cloudkeepers!",
         waypoint = { mapID = 1422, x = 0.648, y = 0.388, label = "Weeping Cave Interior" },
       },
     },
@@ -287,16 +287,16 @@ function NS:RegisterGoldFarmingGuides()
     goldClasses = { "ALL" },
     minLevel = 56,
     maxLevel = 60,
-    desc = "Chill Open-World | Any Class/Spec | Gear: Fresh 60 greens/blues | Dense Thorium Veins, Chests, Runecloth & lvl 57-59 BoE Epics.",
+    desc = "Enemies: Dark Adept (58-59), Shadowmage (59-60), Scourge Champion (59-60), Diseased Flayer (59-60), Cannibal Ghoul (56-57) | Greater Shadow Prot, Edward's & Thorium.",
     steps = {
       {
-        tag = "GOTO", action = "goto", title = "Fly to Light's Hope Chapel & Ride North",
-        text = "Fly to Light's Hope Chapel (80.2, 57.0 EPL), repair, and ride straight north into The Noxious Glade.",
+        tag = "GOTO", action = "goto", title = "Fly to Light's Hope Chapel & Ride North Up the Hill",
+        text = "Fly to Light's Hope Chapel (80.2, 57.0 EPL), repair, and ride straight north up the hill into the secluded Noxious Glade basin.",
         waypoint = { mapID = 1423, x = 0.802, y = 0.570, label = "Light's Hope Chapel FP" },
       },
       {
-        tag = "GOLD", action = "objective", title = "Circle the 3 Scourge Ziggurats (76.0, 36.0)",
-        text = "Loop around the 3 Ziggurats grabbing every Rich/Small Thorium Vein & Solid Chest. Kill Ghouls, Flayers, Dark Adepts & Shadowmages (LoS casters behind ziggurat walls). Avoid Death Singers & road patrols.",
+        tag = "GOLD", action = "objective", title = "Circle the 3 Scourge Ziggurats & Slaughterhouse (76.0, 36.0)",
+        text = "Actual Enemies: Dark Adept (58-59) & Shadowmage (59-60, LoS Shadow Bolts behind ziggurat walls), Scourge Champion (59-60), Diseased Flayer (59-60), Cannibal Ghoul (56-57), Torn Screamer / Deathsinger (57-58, silence/scream), Rare: Hed'mush the Rotting (57).\nDrops: Recipe: Greater Shadow Protection Potion (~1.8% from Adepts & Shadowmages!), Essence of Undeath (Champions/Flayers), Runecloth, Invader's Scourgestones, Rich/Small Thorium (Arcane Crystal) & Solid Chests.\nBoE Epics by Level: Lv 58-60 mobs roll Hand of Edward the Odd, Cloudkeeper Legplates, Alcor's Sunrazor, Skullflame Shield & Myrmidon's Signet; Lv 56-57 Ghouls/Screamers roll Skullflame, Krol Blade & Stockade Pauldrons (57+ also rolls Edward's/Cloudkeepers).",
         waypoint = { mapID = 1423, x = 0.760, y = 0.360, label = "Noxious Glade (3 Ziggurats)" },
       },
     },
@@ -310,7 +310,7 @@ function NS:RegisterGoldFarmingGuides()
     goldClasses = { "ALL" },
     minLevel = 55,
     maxLevel = 60,
-    desc = "Chill & Low-Competition | Any Class/Spec | Gear: Fresh 60 greens/blues | Runecloth, Thorium, Chests & Hand of Edward the Odd bracket.",
+    desc = "Enemies: Mossflayer Scout/Zombie (55-56), Shadowhunter (56-57), Cannibal (57-58) | Drops: Runecloth, Thorium, Skullflame & Edward's (57+).",
     steps = {
       {
         tag = "GOTO", action = "goto", title = "Ride to Zul'Mashar (67.0, 15.0 Far NE EPL)",
@@ -318,8 +318,8 @@ function NS:RegisterGoldFarmingGuides()
         waypoint = { mapID = 1423, x = 0.670, y = 0.150, label = "Zul'Mashar Entrance" },
       },
       {
-        tag = "GOLD", action = "objective", title = "Farm Mossflayer Trolls, Chests & Thorium",
-        text = "Kill lvl 55-59 non-elite Mossflayer Trolls (full BoE epic bracket + Runecloth + Thorium). Stop low-HP runners (Judgement of Justice / slows), focus Shadowhunters, and skip elite Infiltrator Hameya at the pyramid top.",
+        tag = "GOLD", action = "objective", title = "Farm Mossflayer Trolls (55-58), Chests & Thorium",
+        text = "Enemies: Mossflayer Scout & Mossflayer Zombie (55-56), Mossflayer Shadowhunter (56-57), Mossflayer Cannibal (57-58); skip Lv 60 Elite Infiltrator Hameya at top.\nDrops: Runecloth, Rich/Small Thorium, Solid Chests & Powerful Mojo. Lv 55-56 Trolls roll Skullflame Shield, Krol Blade, Destiny & Stockade Pauldrons; Lv 57-58 Cannibals/Shadowhunters roll Hand of Edward the Odd & Cloudkeepers!",
         waypoint = { mapID = 1423, x = 0.660, y = 0.130, label = "Zul'Mashar Ruins" },
       },
     },
@@ -333,7 +333,7 @@ function NS:RegisterGoldFarmingGuides()
     goldClasses = { "PALADIN", "WARRIOR", "ROGUE", "HUNTER", "WARLOCK" },
     minLevel = 60,
     maxLevel = 60,
-    desc = "Hard Open-World | Geared Prot Pal, Melee, Hunter/Lock | Gear: Pre-raid blues/epics + pots | High raw gold, BoE Epics, Rich Thorium & Crusader.",
+    desc = "Enemies: Scarlet Warder/Enchanter/Cleric (56-58 Elite), Archmage (57-59 Elite), Praetorian (58-60 Elite) | Crusader, Edward's, Cloudkeepers & Teebu's.",
     steps = {
       {
         tag = "GOTO", action = "goto", title = "Prep & Ride South to Tyr's Hand (83.0, 81.0 EPL)",
@@ -341,8 +341,8 @@ function NS:RegisterGoldFarmingGuides()
         waypoint = { mapID = 1423, x = 0.830, y = 0.810, label = "Tyr's Hand Gate" },
       },
       {
-        tag = "GOLD", action = "objective", title = "Courtyard Melee Elites & Rich Thorium Veins",
-        text = "Focus melee elites (Praetorians, Wardens, Cavaliers) — tag low-HP runners at 25% so they don't pull extra packs! Only pull Scarlet Archmages solo with Fire Resistance Aura + interrupts. Check wall corners & Abbey for Rich Thorium.",
+        tag = "GOLD", action = "objective", title = "Farm Courtyard Elites (56-60) & Rich Thorium",
+        text = "Enemies (All Elite): Scarlet Warder (56-57), Enchanter/Cleric/Curate (56-58), Scarlet Archmage (57-59), Scarlet Praetorian (58-60). Snare runners at 25%!\nDrops: Formula: Enchant Weapon - Crusader (Scarlet Archmages!), Runecloth, Rich Thorium (Arcane Crystal), Eternium Lockboxes. Boosted Elite BoE Epics: Hand of Edward the Odd & Cloudkeepers (57+), Alcor's Sunrazor (58+), Teebu's Blazing Longsword (Lv 60 Praetorians!).",
         waypoint = { mapID = 1423, x = 0.845, y = 0.825, label = "Tyr's Hand Courtyard" },
       },
     },
@@ -448,7 +448,7 @@ function NS:RegisterGoldFarmingGuides()
     goldClasses = { "ALL", "PALADIN", "MAGE", "WARLOCK", "HUNTER", "WARRIOR", "ROGUE", "PRIEST", "DRUID", "SHAMAN" },
     minLevel = 57,
     maxLevel = 60,
-    desc = "Top Undead BoE Epic Bracket (Lv 57-60) | Prot Pal AoE or Any 60 | Hand of Edward the Odd, Cloudkeepers, Runecloth & Scourgestones!",
+    desc = "Enemies: Plagueborn Horror (58-60), Skeletal Warlord (57-58), Ghoul Flayer (56-58), Cannibal Ghoul (56-57) | Edward's, Cloudkeepers & Essence of Undeath.",
     steps = {
       {
         tag = "GOTO", action = "goto", title = "Travel to Northern Plaguewood (32.0, 26.0 EPL)",
@@ -456,8 +456,8 @@ function NS:RegisterGoldFarmingGuides()
         waypoint = { mapID = 1423, x = 0.320, y = 0.260, label = "EPL — Plaguewood (Lv 57-60)" },
       },
       {
-        tag = "GOLD", action = "objective", title = "Farm Skeletal Warlords, Flayers & Horrors",
-        text = "Pull melee Undead (Skeletal Warlords 57-58, Plagueborn Horrors 58-60, Ghoul Flayers) for Lv 57-60 BoE epics (Hand of Edward the Odd, Cloudkeepers), Runecloth & Invader's Scourgestones. Dodge roaming elites (Borelgore / Nerubian Overseer) & Eyeless Watchers!",
+        tag = "GOLD", action = "objective", title = "Farm Warlords (57-58), Flayers (56-58) & Horrors (58-60)",
+        text = "Actual Enemies: Plagueborn Horror (58-60), Skeletal Warlord (57-58), Ghoul Flayer (56-58), Cannibal Ghoul (56-57), Cursed Mage (56-57). Skip Eyeless Watchers (56-57) & roaming elites Borelgore / Nerubian Overseer (60+).\nDrops: Essence of Undeath, Invader's Scourgestones, Runecloth, Rich Thorium. Lv 57-60 BoE Epics: Hand of Edward the Odd, Cloudkeeper Legplates, Alcor's Sunrazor (58+), Skullflame Shield, Krol Blade & Stockade Pauldrons.",
         waypoint = { mapID = 1423, x = 0.350, y = 0.240, label = "Plaguewood -> Strat Approach" },
       },
     },
@@ -471,7 +471,7 @@ function NS:RegisterGoldFarmingGuides()
     goldClasses = { "ALL", "PALADIN", "MAGE" },
     minLevel = 55,
     maxLevel = 60,
-    desc = "Fast Open-World Undead | Prot Pal AoE, Frost Mage or Any 60 | High-density Ghouls, Runecloth, Scourgestones & fast Light's Hope vendor!",
+    desc = "Enemies: Gibbering Ghoul (55-56), Cannibal Ghoul (56-57), Diseased Flayer (58-59), Deathsinger/Screamer (56-57) | Essence of Undeath, Skullflame & Edward's (57+).",
     steps = {
       {
         tag = "GOTO", action = "goto", title = "Travel to Corin's Crossing (57.0, 62.0 EPL)",
@@ -479,8 +479,8 @@ function NS:RegisterGoldFarmingGuides()
         waypoint = { mapID = 1423, x = 0.570, y = 0.620, label = "EPL — Corin's Crossing" },
       },
       {
-        tag = "GOLD", action = "objective", title = "Loop Town Ruins for Ghouls & Skeletons",
-        text = "Chain-pull melee Undead around the ruined houses for steady Runecloth, Invader's Scourgestones & world BoE drops. Watch for Banshee silences and Deathsingers.",
+        tag = "GOLD", action = "objective", title = "Loop Town Ruins for Ghouls (55-57) & Flayers (58-59)",
+        text = "Actual Enemies: Gibbering Ghoul (55-56), Cannibal Ghoul (56-57), Diseased Flayer (58-59), Unseen Servant (55-56), Torn Screamer & Deathsinger (56-57, silence/scream).\nDrops: Essence of Undeath, Ichor of Undeath, Minion's/Invader's Scourgestones. Lv 55-56 mobs roll Skullflame Shield, Krol Blade, Stockade Pauldrons & Freezing Band; Lv 57-59 Ghouls/Flayers also roll Hand of Edward the Odd & Cloudkeepers!",
         waypoint = { mapID = 1423, x = 0.570, y = 0.620, label = "Corin's Crossing Loop" },
       },
     },
