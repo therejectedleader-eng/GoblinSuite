@@ -54,7 +54,11 @@ local function AddGoblinPiTooltip(tooltip, data)
     invRows, invTotal = NS.Inventory:GetItemSummary(itemId)
   end
 
-  if not rec and #others == 0 and (not vendorPrice or vendorPrice == 0) and not deInfo and not wl and invTotal <= 0 then
+  local suffixEval = (link and NS.GearFlipper and NS.GearFlipper.EvaluateSuffixItem)
+    and NS.GearFlipper:EvaluateSuffixItem(itemId, link)
+    or nil
+
+  if not rec and #others == 0 and (not vendorPrice or vendorPrice == 0) and not deInfo and not wl and invTotal <= 0 and not suffixEval then
     return
   end
 
@@ -110,10 +114,22 @@ local function AddGoblinPiTooltip(tooltip, data)
     )
   end
 
+  if suffixEval and suffixEval.targetPrice and suffixEval.targetPrice > 0 then
+    local tCol = suffixEval.tier == "S" and "|cff2ecc71[S-Tier]|r" or "|cfff5a623[A-Tier]|r"
+    tooltip:AddDoubleLine(
+      string.format("  Suffix Flip %s:", tCol),
+      string.format("~%s |cff8f96a8(%s)|r", NS:FormatMoney(suffixEval.targetPrice), suffixEval.suffixShort)
+    )
+  end
+
   -- Recommendation badge with exact delta over vendor
-  if deVal > 0 or ahGross > 0 or vendVal > 0 then
+  local flipNet = (suffixEval and suffixEval.targetPrice) and (math.floor(suffixEval.targetPrice * activeCut + 0.5) - estDeposit) or 0
+  if deVal > 0 or ahGross > 0 or vendVal > 0 or flipNet > 0 then
     local badge = "|cffc7c7cf[VENDOR]|r"
-    if deVal > vendVal and deVal >= ahNet and deVal > 0 then
+    if flipNet > ahNet and flipNet > deVal and flipNet > vendVal then
+      local diff = flipNet - vendVal
+      badge = string.format("|cff2ecc71[FLIP / POST AH]|r |cff2ecc71(+%s suffix est)|r", NS:FormatMoneyPlain(diff))
+    elseif deVal > vendVal and deVal >= ahNet and deVal > 0 then
       local diff = deVal - vendVal
       badge = string.format("|cffa335ee[DISENCHANT]|r |cff2ecc71(+%s vs vendor)|r", NS:FormatMoneyPlain(diff))
     elseif ahNet > vendVal and ahNet > deVal then

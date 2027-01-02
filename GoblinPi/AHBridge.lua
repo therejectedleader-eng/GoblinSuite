@@ -168,6 +168,41 @@ function Bridge:SearchItemByName(name)
   return false
 end
 
+function Bridge:SearchGearSuffix(suffixName, minLv, maxLv)
+  if not self.isOpen or not suffixName or suffixName == "" then return false end
+  self:PrimeBrowseResultsList()
+  self._gearFlipBrowseActive = true
+  if self.isModern and C_AuctionHouse.SendBrowseQuery then
+    local query = {
+      searchString = suffixName,
+      minLevel = tonumber(minLv) or 0,
+      maxLevel = tonumber(maxLv) or 0,
+      filters = {},
+      sorts = { { sortOrder = Enum.AuctionHouseSortOrder.Price, reverseSort = false } },
+    }
+    local ok = pcall(C_AuctionHouse.SendBrowseQuery, query)
+    if not ok then self._gearFlipBrowseActive = false end
+    return ok
+  elseif QueryAuctionItems then
+    QueryAuctionItems(suffixName, tonumber(minLv) or nil, tonumber(maxLv) or nil, 0, nil, 2, false, false, nil)
+    return true
+  end
+  self._gearFlipBrowseActive = false
+  return false
+end
+
+function Bridge:SearchExactItemKey(itemKey, fallbackItemId)
+  if not self.isOpen then return false end
+  self:PrimeBrowseResultsList()
+  if self.isModern and C_AuctionHouse.SendSearchQuery then
+    local key = (type(itemKey) == "table" and itemKey.itemID) and itemKey or C_AuctionHouse.MakeItemKey(fallbackItemId)
+    local sorts = { { sortOrder = Enum.AuctionHouseSortOrder.Price, reverseSort = false } }
+    local ok = pcall(C_AuctionHouse.SendSearchQuery, key, sorts, false)
+    return ok
+  end
+  return self:SearchItem(fallbackItemId)
+end
+
 function Bridge:GetBrowseResults()
   local rows = {}
   if self.isModern and C_AuctionHouse.GetBrowseResults then
@@ -798,13 +833,21 @@ function NS:InitAHBridge()
     elseif event == "REPLICATE_ITEM_LIST_UPDATE" or event == "AUCTION_ITEM_LIST_UPDATE" then
       if Bridge.replicateInProgress then
         Bridge:StartChunkedReplicateRead()
+      elseif Bridge._gearFlipBrowseActive and event == "AUCTION_ITEM_LIST_UPDATE" then
+        Bridge._gearFlipBrowseActive = false
+        Bridge:Emit("GEAR_BROWSE_RESULTS")
       elseif Bridge._browseSearchActive and event == "AUCTION_ITEM_LIST_UPDATE" then
         Bridge._browseSearchActive = false
         Bridge:Emit("BROWSE_RESULTS")
       end
     elseif event == "AUCTION_HOUSE_BROWSE_RESULTS_UPDATED" then
-      Bridge._browseSearchActive = false
-      Bridge:Emit("BROWSE_RESULTS")
+      if Bridge._gearFlipBrowseActive then
+        Bridge._gearFlipBrowseActive = false
+        Bridge:Emit("GEAR_BROWSE_RESULTS")
+      else
+        Bridge._browseSearchActive = false
+        Bridge:Emit("BROWSE_RESULTS")
+      end
     elseif event == "COMMODITY_SEARCH_RESULTS_UPDATED" then
       Bridge:Emit("COMMODITY_RESULTS", arg1)
     elseif event == "ITEM_SEARCH_RESULTS_UPDATED" then

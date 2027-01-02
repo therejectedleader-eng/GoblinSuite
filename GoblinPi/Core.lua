@@ -1,7 +1,7 @@
 local ADDON_NAME, NS = ...
 _G.GoblinPi = NS
 
-NS.version = "1.3.0"
+NS.version = "1.4.0"
 NS.AH_CUT = 0.95
 NS.NEUTRAL_AH_CUT = 0.85
 NS.RISK_NAMES = { [0] = "LOW", [1] = "MEDIUM", [2] = "HIGH" }
@@ -53,6 +53,9 @@ local DEFAULTS = {
     -- Watchlist Sniper
     watchGroup = "BoEs_And_Recipes",
     watchBuyPct = 60,
+    -- Gear Flipper (Classic + WoW Forever BoE Suffix Flipper)
+    gearMaxBuy = 50000,        -- 5g max spend per item default
+    gearMaxPct = 45,           -- <= 45% of estimated suffix resale target
     -- Post / Sell tab defaults
     postDuration = 2,          -- 1=12h, 2=24h, 3=48h
     postUndercutMode = "1c",   -- "1c", "1s", "5%"

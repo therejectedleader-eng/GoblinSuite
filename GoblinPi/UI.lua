@@ -426,6 +426,7 @@ function UI:CreateMainFrame()
     { key = "browse", label = "Browse" },
     { key = "post", label = "Post / Sell" },
     { key = "auctions", label = "My Auctions" },
+    { key = "gearflip", label = "Gear Flipper" },
     { key = "opportunities", label = "Opportunities" },
     { key = "commodity", label = "Commodity Sniper" },
     { key = "arb", label = "Cross-Faction Arb" },
@@ -447,8 +448,8 @@ function UI:CreateMainFrame()
   self.contentArea:SetPoint("BOTTOMRIGHT", -12, 12)
 
   for i, t in ipairs(tabs) do
-    local b = MakeButton(nav, t.label, 148, 23, function() UI:ShowTab(t.key) end, false)
-    b:SetPoint("TOP", nav, "TOP", 0, -10 - (i - 1) * 27)
+    local b = MakeButton(nav, t.label, 148, 22, function() UI:ShowTab(t.key) end, false)
+    b:SetPoint("TOP", nav, "TOP", 0, -8 - (i - 1) * 25)
     b.text:ClearAllPoints()
     b.text:SetPoint("LEFT", 10, 0)
     self.navButtons[t.key] = b
@@ -463,6 +464,7 @@ function UI:CreateMainFrame()
   self:BuildBrowseTab(self.panels.browse)
   self:BuildPostTab(self.panels.post)
   self:BuildAuctionsTab(self.panels.auctions)
+  self:BuildGearFlipTab(self.panels.gearflip)
   self:BuildOpportunitiesTab(self.panels.opportunities)
   self:BuildScanTab(self.panels.commodity, "commodity")
   self:BuildArbTab(self.panels.arb)
@@ -569,6 +571,7 @@ function UI:RefreshActiveTab()
   if k == "browse" and self.refreshBrowse then self.refreshBrowse() end
   if k == "post" and self.refreshPost then self.refreshPost() end
   if k == "auctions" and self.refreshAuctions then self.refreshAuctions() end
+  if k == "gearflip" and self.refreshGearFlip then self.refreshGearFlip() end
   if k == "opportunities" and self.refreshOpportunities then self.refreshOpportunities() end
   if k == "arb" and self.refreshArb then self.refreshArb() end
   if (k == "commodity" or k == "watchlist" or k == "vendor" or k == "de") and self.rowRenderers and self.rowRenderers[k] then
@@ -3241,6 +3244,216 @@ function UI:BuildArbTab(panel)
       rf:Show()
     end
     content:SetHeight(math.max(60, #filteredDeals * 41))
+  end
+end
+
+-- ---------- Gear Flipper (BoE Green/Blue Suffix Scanner) ----------
+function UI:BuildGearFlipTab(panel)
+  self._gfPreset = "ALL"
+  self._gfBracket = "ALL"
+
+  local title = MakeLabel(panel, "|cffffd100BoE Suffix Gear Flipper|r |cff8f96a8(Classic + WoW Forever S-Tier Suffixes: Wrath, Bandit, Champion, Bear, Monkey)|r", "GameFontNormal")
+  title:SetPoint("TOPLEFT", 4, -2)
+
+  -- Row 1: Armor Preset Pills
+  local presets = (NS.GearFlipper and NS.GearFlipper.PRESETS) or {}
+  local presetBtns = {}
+  local prevP = nil
+  for _, pr in ipairs(presets) do
+    local w = pr.id == "ALL" and 106 or (pr.id == "Jewelry" and 138 or 64)
+    local b = MakeButton(panel, pr.label, w, 21, function()
+      UI._gfPreset = pr.id
+      if UI.refreshGearFlip then UI.refreshGearFlip() end
+    end, false)
+    if not prevP then b:SetPoint("TOPLEFT", 4, -24) else b:SetPoint("LEFT", prevP, "RIGHT", 4, 0) end
+    presetBtns[pr.id] = b
+    prevP = b
+  end
+
+  -- Row 2: Level Bracket Pills + Max Buy + Scan Button
+  local brackets = (NS.GearFlipper and NS.GearFlipper.BRACKETS) or {}
+  local bracketBtns = {}
+  local prevB = nil
+  for _, br in ipairs(brackets) do
+    local w = br.id == "ALL" and 82 or 76
+    local b = MakeButton(panel, br.label, w, 20, function()
+      UI._gfBracket = br.id
+      if UI.refreshGearFlip then UI.refreshGearFlip() end
+    end, false)
+    if not prevB then b:SetPoint("TOPLEFT", 4, -49) else b:SetPoint("LEFT", prevB, "RIGHT", 4, 0) end
+    bracketBtns[br.id] = b
+    prevB = b
+  end
+
+  local maxLbl = MakeLabel(panel, "Max Buy(g):", "GameFontNormalSmall")
+  maxLbl:SetPoint("TOPLEFT", 4, -76)
+  local initGold = math.floor(((NS.db.settings.gearMaxBuy or 50000) / 10000) + 0.5)
+  local maxEB = MakeInput(panel, 44, tostring(initGold), function(v)
+    local g = tonumber(v) or 5
+    NS.db.settings.gearMaxBuy = math.max(1000, math.floor(g * 10000))
+  end)
+  maxEB:SetPoint("LEFT", maxLbl, "RIGHT", 6, 0)
+
+  local pctLbl = MakeLabel(panel, "Max % Target:", "GameFontNormalSmall")
+  pctLbl:SetPoint("LEFT", maxEB, "RIGHT", 12, 0)
+  local pctEB = MakeInput(panel, 40, tostring(NS.db.settings.gearMaxPct or 45), function(v)
+    NS.db.settings.gearMaxPct = math.max(10, math.min(90, tonumber(v) or 45))
+  end)
+  pctEB:SetPoint("LEFT", pctLbl, "RIGHT", 6, 0)
+
+  local statusLbl = MakeLabel(panel, "Open the AH and click Scan Suffixes.", "GameFontNormalSmall")
+  statusLbl:SetPoint("LEFT", pctEB, "RIGHT", 12, 0)
+  statusLbl:SetTextColor(0.75, 0.78, 0.85)
+
+  local scanBtn = MakeButton(panel, "Scan Suffixes", 112, 23, function()
+    if not NS.GearFlipper then return end
+    if NS.GearFlipper.sweep.active then
+      NS.GearFlipper:StopSweep()
+      if UI.refreshGearFlip then UI.refreshGearFlip() end
+    else
+      NS.GearFlipper:StartSweep(UI._gfPreset, UI._gfBracket)
+    end
+  end, true)
+  scanBtn:SetPoint("TOPRIGHT", -6, -73)
+
+  -- Table Header
+  local hdr = CreateFrame("Frame", nil, panel)
+  hdr:SetPoint("TOPLEFT", 4, -102)
+  hdr:SetPoint("TOPRIGHT", -4, -102)
+  hdr:SetHeight(20)
+  MakeBackdrop(hdr, BG_PANEL, BORDER)
+  local h1 = MakeLabel(hdr, "Item & Suffix (Armor / Req Lv)", "GameFontNormalSmall"); h1:SetPoint("LEFT", 8, 0)
+  local h2 = MakeLabel(hdr, "AH Buyout", "GameFontNormalSmall"); h2:SetPoint("LEFT", 286, 0)
+  local h3 = MakeLabel(hdr, "Flip Target", "GameFontNormalSmall"); h3:SetPoint("LEFT", 380, 0)
+  local h4 = MakeLabel(hdr, "Est. Profit (ROI)", "GameFontNormalSmall"); h4:SetPoint("LEFT", 476, 0)
+  local h5 = MakeLabel(hdr, "Action", "GameFontNormalSmall"); h5:SetPoint("RIGHT", -24, 0)
+
+  local sf = CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate")
+  sf:SetPoint("TOPLEFT", 4, -126)
+  sf:SetPoint("BOTTOMRIGHT", -24, 6)
+  local content = CreateFrame("Frame", nil, sf)
+  content:SetSize(688, 1)
+  sf:SetScrollChild(content)
+  local rows = {}
+
+  if NS.GearFlipper then
+    NS.GearFlipper.onUpdate = function()
+      if UI.activeTab == "gearflip" and UI.refreshGearFlip then
+        UI.refreshGearFlip()
+      end
+    end
+  end
+
+  self.refreshGearFlip = function()
+    for id, b in pairs(presetBtns) do
+      local act = (UI._gfPreset == id)
+      MakeBackdrop(b, act and { 0.24, 0.19, 0.08, 1 } or BG_ROW, act and GOLD or BORDER)
+      b.text:SetTextColor(act and 0.96 or 0.88, act and 0.77 or 0.89, act and 0.26 or 0.93)
+    end
+    for id, b in pairs(bracketBtns) do
+      local act = (UI._gfBracket == id)
+      MakeBackdrop(b, act and { 0.24, 0.19, 0.08, 1 } or BG_ROW, act and GOLD or BORDER)
+      b.text:SetTextColor(act and 0.96 or 0.88, act and 0.77 or 0.89, act and 0.26 or 0.93)
+    end
+
+    local sw = (NS.GearFlipper and NS.GearFlipper.sweep) or { active = false, results = {}, liveAuctions = {} }
+    scanBtn.text:SetText(sw.active and "Stop Scan" or "Scan Suffixes")
+    if sw.active then
+      statusLbl:SetText(string.format("|cffffd100Scanning %d/%d:|r %s  (|cff2ecc71%d flip(s)|r)",
+        sw.idx or 0, #(sw.queue or {}), tostring(sw.currentSuffix or "..."), #(sw.results or {})))
+    else
+      statusLbl:SetText(string.format("Ready — |cff2ecc71%d flip deal(s)|r found.", #(sw.results or {})))
+    end
+
+    local list = sw.results or {}
+    for _, rf in ipairs(rows) do rf:Hide() end
+
+    for i, r in ipairs(list) do
+      local rf = rows[i]
+      if not rf then
+        rf = CreateFrame("Frame", nil, content)
+        rf:SetSize(684, 34)
+        MakeBackdrop(rf, BG_ROW, BORDER)
+        AttachRowItemTooltip(rf)
+        rf._icon = MakeRowIcon(rf, 20, 6)
+        rf._name = MakeLabel(rf, "", "GameFontNormalSmall")
+        rf._name:SetPoint("LEFT", 32, 0)
+        rf._name:SetWidth(248)
+        rf._name:SetJustifyH("LEFT")
+        rf._name:SetWordWrap(false)
+        if rf._name.SetMaxLines then rf._name:SetMaxLines(1) end
+
+        rf._buy = MakeLabel(rf, "", "GameFontNormalSmall")
+        rf._buy:SetPoint("LEFT", 284, 0)
+        rf._buy:SetWidth(90)
+        rf._buy:SetJustifyH("LEFT")
+
+        rf._tgt = MakeLabel(rf, "", "GameFontNormalSmall")
+        rf._tgt:SetPoint("LEFT", 378, 0)
+        rf._tgt:SetWidth(92)
+        rf._tgt:SetJustifyH("LEFT")
+
+        rf._prof = MakeLabel(rf, "", "GameFontNormalSmall")
+        rf._prof:SetPoint("LEFT", 474, 0)
+        rf._prof:SetWidth(134)
+        rf._prof:SetJustifyH("LEFT")
+
+        rf._btn = MakeButton(rf, "Load", 62, 22, nil, false)
+        rf._btn:SetPoint("RIGHT", -6, 0)
+        rows[i] = rf
+      end
+
+      rf:SetPoint("TOPLEFT", 0, -(i - 1) * 36)
+      local live = sw.liveAuctions and sw.liveAuctions[r.rowKey]
+      rf._tipItemId = r.itemId
+      rf._tipLink = (live and live.itemLink) or nil
+
+      local iconTex = (NS.GetItemIconByID and NS.GetItemIconByID(r.itemId)) or "Interface\\Icons\\INV_Misc_QuestionMark"
+      rf._icon:SetTexture(iconTex)
+
+      local tBadge = r.tier == "S" and "|cff2ecc71[S]|r" or "|cfff5a623[A]|r"
+      rf._name:SetText(string.format("%s %s |cff8f96a8(Lv%d %s)|r", tBadge, r.displayName, r.reqLv, r.bucket))
+      rf._buy:SetText("|cffffffff" .. NS:FormatMoneyPlain(r.buyout) .. "|r")
+      rf._tgt:SetText("|cffffd100~" .. NS:FormatMoneyPlain(r.targetPrice) .. "|r")
+      rf._prof:SetText(string.format("|cff2ecc71+%s|r (%.0f%%)", NS:FormatMoneyPlain(r.profit), r.roi or 0))
+
+      if live and live.loading then
+        MakeBackdrop(rf._btn, BG_ROW, BORDER)
+        rf._btn.text:SetText("...")
+        rf._btn.text:SetTextColor(0.70, 0.74, 0.82)
+        rf._btn:SetScript("OnClick", nil)
+      elseif live and live.auctionId then
+        MakeBackdrop(rf._btn, { 0.12, 0.45, 0.24, 1 }, { 0.22, 0.85, 0.45, 1 })
+        rf._btn.text:SetText("Buy")
+        rf._btn.text:SetTextColor(1, 1, 1)
+        rf._btn:SetScript("OnClick", function()
+          if NS.AH:BuyAuction(live.auctionId, live.buyout, r.itemId, live.itemLink or r.displayName, live.qty or 1) then
+            sw.liveAuctions[r.rowKey] = { bought = true }
+            UI.refreshGearFlip()
+          end
+        end)
+      elseif live and live.bought then
+        MakeBackdrop(rf._btn, BG_ROW, BORDER)
+        rf._btn.text:SetText("Bought")
+        rf._btn.text:SetTextColor(0.45, 0.85, 0.55)
+        rf._btn:SetScript("OnClick", nil)
+      elseif live and live.missing then
+        MakeBackdrop(rf._btn, BG_ROW, BORDER)
+        rf._btn.text:SetText("Gone")
+        rf._btn.text:SetTextColor(0.65, 0.68, 0.75)
+        rf._btn:SetScript("OnClick", nil)
+      else
+        MakeBackdrop(rf._btn, GOLD, GOLD)
+        rf._btn.text:SetText("Load")
+        rf._btn.text:SetTextColor(0.08, 0.08, 0.08)
+        rf._btn:SetScript("OnClick", function()
+          NS.GearFlipper:LoadRowAuction(r)
+        end)
+      end
+
+      rf:Show()
+    end
+    content:SetHeight(math.max(60, #list * 36))
   end
 end
 
