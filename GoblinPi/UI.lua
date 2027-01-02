@@ -3591,6 +3591,7 @@ end
 function UI:BuildAltsTab(panel)
   self._altsSub = "worth" -- "worth" | "bags" | "rules"
   self._altSearchQuery = ""
+  self._altShowEquipped = false
 
   local summary = MakeLabel(panel, "|cffffd100Account Net Worth|r", "GameFontNormal")
   summary:SetPoint("TOPLEFT", 4, -4)
@@ -3639,6 +3640,29 @@ function UI:BuildAltsTab(panel)
     if userInput then
       UI._altSearchQuery = self:GetText() or ""
       if UI.refreshAlts then UI.refreshAlts() end
+    end
+  end)
+
+  local eqCB = MakeCheckbox(worthP, "Show Equipped Gear", false, function(v)
+    UI._altShowEquipped = v and true or false
+    if UI.refreshAlts then UI.refreshAlts() end
+  end)
+  eqCB:SetPoint("LEFT", searchEB, "RIGHT", 12, 0)
+
+  -- Auto-refresh item names as WoW streams uncached offline alt items
+  local itemStreamFrame = CreateFrame("Frame")
+  pcall(itemStreamFrame.RegisterEvent, itemStreamFrame, "GET_ITEM_INFO_RECEIVED")
+  local streamQueued = false
+  itemStreamFrame:SetScript("OnEvent", function()
+    if streamQueued or UI.activeTab ~= "alts" or not (UI.frame and UI.frame:IsShown()) then return end
+    streamQueued = true
+    if C_Timer and C_Timer.After then
+      C_Timer.After(0.35, function()
+        streamQueued = false
+        if UI.activeTab == "alts" and UI.refreshAlts then UI.refreshAlts() end
+      end)
+    else
+      streamQueued = false
     end
   end)
 
@@ -3733,7 +3757,7 @@ function UI:BuildAltsTab(panel)
       end
       charListLbl:SetText(#cLines > 0 and table.concat(cLines, "\n") or "Log into your alts once to populate Account Net Worth.")
 
-      local results = NS.Inventory:SearchAllAlts(UI._altSearchQuery)
+      local results = NS.Inventory:SearchAllAlts(UI._altSearchQuery, UI._altShowEquipped)
       for _, rf in ipairs(wRows) do rf:Hide() end
       local showMax = math.min(40, #results)
       for i = 1, showMax do
@@ -3743,14 +3767,16 @@ function UI:BuildAltsTab(panel)
           rf = CreateFrame("Frame", nil, wContent)
           rf:SetSize(674, 28)
           MakeBackdrop(rf, BG_ROW, BORDER)
+          AttachRowItemTooltip(rf)
+          rf._icon = MakeRowIcon(rf, 18, 6)
           rf._name = MakeLabel(rf, "", "GameFontNormalSmall")
-          rf._name:SetPoint("LEFT", 8, 0)
-          rf._name:SetWidth(230)
+          rf._name:SetPoint("LEFT", 30, 0)
+          rf._name:SetWidth(212)
           rf._name:SetJustifyH("LEFT")
           rf._name:SetWordWrap(false)
           rf._who = MakeLabel(rf, "", "GameFontNormalSmall")
-          rf._who:SetPoint("LEFT", 244, 0)
-          rf._who:SetWidth(310)
+          rf._who:SetPoint("LEFT", 246, 0)
+          rf._who:SetWidth(308)
           rf._who:SetJustifyH("LEFT")
           rf._who:SetWordWrap(false)
           rf._val = MakeLabel(rf, "", "GameFontNormalSmall")
@@ -3759,6 +3785,9 @@ function UI:BuildAltsTab(panel)
           wRows[i] = rf
         end
         rf:SetPoint("TOPLEFT", 0, -(i - 1) * 30)
+        rf._tipItemId = item.itemId
+        local iconTex = (NS.GetItemIconByID and NS.GetItemIconByID(item.itemId)) or "Interface\\Icons\\INV_Misc_QuestionMark"
+        rf._icon:SetTexture(iconTex)
         rf._name:SetText(string.format("%s x%d", item.name, item.total))
         local whoParts = {}
         for _, ch in ipairs(item.chars) do

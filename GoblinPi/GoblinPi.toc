@@ -2,7 +2,7 @@
 ## Title: |cffffd100GoblinPi|r
 ## Notes: Everyone wants a piece of the Pi. Pi 4-powered AH Suite — Cross-Faction Arb, Post/Sell, My Auctions, Alt Inventory & Mailbox
 ## Author: GoblinPi
-## Version: 1.4.0
+## Version: 1.4.1
 ## AllowLoadGameType: camelot, vanilla, standard
 ## SavedVariables: GoblinPiDB
 ## OptionalDeps: Auctionator, TradeSkillMaster

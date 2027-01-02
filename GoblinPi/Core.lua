@@ -1,7 +1,7 @@
 local ADDON_NAME, NS = ...
 _G.GoblinPi = NS
 
-NS.version = "1.4.0"
+NS.version = "1.4.1"
 NS.AH_CUT = 0.95
 NS.NEUTRAL_AH_CUT = 0.85
 NS.RISK_NAMES = { [0] = "LOW", [1] = "MEDIUM", [2] = "HIGH" }
@@ -340,6 +340,69 @@ function NS:GetSafePrice(itemId, faction)
     end
   end
   return best or 0
+end
+
+function NS:GetMarketPrice(itemId, faction)
+  local id = tonumber(itemId)
+  if not id or id <= 0 then return 0 end
+  local fac = faction or self:GetActiveFaction()
+  local rec = self:GetPriceRecord(id, fac)
+  if rec then
+    if rec.sv and rec.sv > 0 then return rec.sv end
+    if rec.mb and rec.mb > 0 then return rec.mb end
+    if rec.rv and rec.rv > 0 then return rec.rv end
+  end
+  return self:GetSafePrice(id, fac)
+end
+
+function NS:GetDEValue(itemIdOrLink)
+  if not itemIdOrLink then return 0 end
+  local info = self.GetDisenchantInfo and self:GetDisenchantInfo(itemIdOrLink, 0)
+  return (info and info.expectedCopper) or 0
+end
+
+function NS:GetItemName(itemId)
+  local id = tonumber(itemId)
+  if not id or id <= 0 then return nil end
+  if GetItemInfo then
+    local ok, n = pcall(GetItemInfo, id)
+    if ok and type(n) == "string" and n ~= "" then
+      if self.db and type(self.db.itemNames) == "table" then
+        self.db.itemNames[id] = n
+      end
+      return n
+    end
+  end
+  if self.db and type(self.db.itemNames) == "table" then
+    local cached = self.db.itemNames[id]
+    if type(cached) == "string" and cached ~= "" then
+      return cached
+    end
+  end
+  local pd = GoblinPi_PriceData
+  if pd then
+    if pd.watchlist and pd.watchlist[id] and type(pd.watchlist[id].name) == "string" then
+      return pd.watchlist[id].name
+    end
+    if pd.factions then
+      for _, ft in pairs(pd.factions) do
+        if ft.opportunities then
+          for _, o in ipairs(ft.opportunities) do
+            if tonumber(o.id) == id and type(o.name) == "string" then return o.name end
+          end
+        end
+        if ft.recipes then
+          for _, r in pairs(ft.recipes) do
+            if tonumber(r.out) == id and type(r.name) == "string" then return r.name end
+          end
+        end
+      end
+    end
+  end
+  if C_Item and type(C_Item.RequestLoadItemDataByID) == "function" then
+    pcall(C_Item.RequestLoadItemDataByID, id)
+  end
+  return nil
 end
 
 function NS:GetSyncAgeText()

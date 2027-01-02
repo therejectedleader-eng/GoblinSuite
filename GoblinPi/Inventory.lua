@@ -88,6 +88,15 @@ local function EnsureCharRecord()
   return rec, key
 end
 
+local function CacheLinkName(id, link)
+  if not id or not link or type(link) ~= "string" then return end
+  local nm = link:match("%[([^%]]+)%]")
+  if nm and nm ~= "" and NS.db then
+    if type(NS.db.itemNames) ~= "table" then NS.db.itemNames = {} end
+    NS.db.itemNames[id] = nm
+  end
+end
+
 local function ReadSlotItem(bag, slot)
   if not GetContainerItemInfo then return nil, 0 end
   local ok, a, b, _, _, _, _, g, _, _, j = pcall(GetContainerItemInfo, bag, slot)
@@ -96,6 +105,7 @@ local function ReadSlotItem(bag, slot)
     local id = tonumber(a.itemID)
     local qty = tonumber(a.stackCount) or 1
     if id and id > 0 and qty > 0 then
+      CacheLinkName(id, a.hyperlink)
       return id, qty
     end
     return nil, 0
@@ -103,6 +113,7 @@ local function ReadSlotItem(bag, slot)
     local qty = tonumber(b) or 0
     local id = tonumber(j) or (type(g) == "string" and tonumber(g:match("item:(%d+)")))
     if id and id > 0 and qty > 0 then
+      CacheLinkName(id, g)
       return id, qty
     end
     return nil, 0
@@ -345,7 +356,7 @@ function Inventory:GetAccountNetWorth()
   }
 end
 
-function Inventory:SearchAllAlts(query)
+function Inventory:SearchAllAlts(query, includeEquipped)
   local q = tostring(query or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
   local qId = tonumber(q)
   local invDB = (NS.db and NS.db.inventory) or {}
@@ -360,13 +371,14 @@ function Inventory:SearchAllAlts(query)
           if (tonumber(qty) or 0) > 0 then itemIds[tonumber(id)] = true end
         end
       end
-      collect(rec.bags); collect(rec.bank); collect(rec.mail); collect(rec.equipped)
+      collect(rec.bags); collect(rec.bank); collect(rec.mail)
+      if includeEquipped then collect(rec.equipped) end
 
       for id in pairs(itemIds) do
         local bags = (rec.bags and rec.bags[id]) or 0
         local bank = (rec.bank and rec.bank[id]) or 0
         local mail = (rec.mail and rec.mail[id]) or 0
-        local eq = (rec.equipped and rec.equipped[id]) or 0
+        local eq = includeEquipped and ((rec.equipped and rec.equipped[id]) or 0) or 0
         local tot = bags + bank + mail + eq
         if tot > 0 then
           local name = (NS.GetItemName and NS:GetItemName(id)) or ("Item #" .. tostring(id))
