@@ -572,6 +572,7 @@ function Arrow:_Update()
         GetWorldPosFromMap
       )
       if okG and resG then
+        local prevSum = self._guidance and self._guidance.guideSummary
         self._guidance = resG
         self._guidanceCacheKey = gKey
         self._guidanceCacheAt = now
@@ -580,6 +581,10 @@ function Arrow:_Update()
           resG.ntx, resG.nty, resG.ntCont = ntx, nty, ntCont
         else
           resG.ntx, resG.nty, resG.ntCont = t.tx, t.ty, t.tCont
+        end
+        if NS.Travel then NS.Travel.activeGuidance = resG end
+        if resG.guideSummary ~= prevSum and NS.UI and NS.UI.frame and NS.UI.frame:IsShown() and NS.UI.Refresh then
+          pcall(NS.UI.Refresh, NS.UI)
         end
       end
     end

@@ -276,6 +276,8 @@ Travel.TRANSIT = {
   IF_TRAM = { mapID = 1455, x = 0.768, y = 0.512, label = "Deeprun Tram -> Stormwind" },
   GNOMER_TELE = { mapID = 1434, x = 0.275, y = 0.775, label = "Scooty's Gnomeregan Teleporter (Booty Bay)" },
   HYJAL_PASS = { mapID = 1452, x = 0.498, y = 0.472, label = "Darkwhisper Gorge -> Mount Hyjal" },
+  POWDERFUSE_STEAMWHEEDLE = { mapID = 2548, x = 0.745, y = 0.560, label = "Powderfuse Port -> Tanaris Boat" },
+  STEAMWHEEDLE_POWDERFUSE = { mapID = 1446, x = 0.672, y = 0.239, label = "Steamwheedle -> Riverglades Boat" },
 }
 
 -- Paired city <-> home-zone maps treated as direct ride (no FP needed)
@@ -760,9 +762,22 @@ local function StripZoneSuffix(name)
   return name:gsub("%s*%b()%s*$", ""):gsub("^%s+", ""):gsub("%s+$", "")
 end
 
--- Computes smart live guidance for the floating arrow:
--- suggests Hearthstone when ready & faster, redirects to local Flight Master / Zeppelin / Boat,
--- and tracks destFPName for the TAXIMAP_OPENED helper.
+local function GetPointDist(px, py, mapID, x, y, worldPosFn)
+  if not (px and py and mapID and x and y and worldPosFn) then return nil end
+  local wx, wy = worldPosFn(mapID, x, y)
+  if not (wx and wy) then return nil end
+  local dx, dy = wx - px, wy - py
+  return math.sqrt(dx * dx + dy * dy)
+end
+
+local function FmtYards(d)
+  if not d then return nil end
+  return string.format("%d yd", math.floor(d + 0.5))
+end
+
+-- Computes smart live guidance for the floating arrow AND Guide Card:
+-- Always points the physical arrow to the closest actionable Flight Master / Boat / Zeppelin
+-- (never hides alternatives behind Hearthstone, and only suggests Hearth when its region/zone truly helps).
 function Travel:GetArrowGuidance(destMapID, destX, destY, destLabel, curMapID, px, py, pCont, tx, ty, tCont, worldPosFn)
   local fac = NS:GetPlayerFaction()
   local isHorde = (fac ~= "Alliance")
@@ -776,6 +791,9 @@ function Travel:GetArrowGuidance(destMapID, destX, destY, destLabel, curMapID, p
   local destZoneName = (destZone and destZone.name) or self:GetZoneName(destMapID)
   local curFP = GetNearestFactionFP(curMapID, curZone, fac, px, py, worldPosFn)
   local destFP = GetNearestFactionFP(destMapID, destZone, fac, tx, ty, worldPosFn)
+  local curFPShort = curFP and StripZoneSuffix(curFP.name) or nil
+  local destFPShort = destFP and StripZoneSuffix(destFP.name) or nil
+  local distToCurFP = curFP and GetPointDist(px, py, curFP.mapID, curFP.x, curFP.y, worldPosFn) or nil
 
   local distDirect = nil
   if px and py and tx and ty and (not pCont or not tCont or pCont == tCont) then
@@ -789,49 +807,69 @@ function Travel:GetArrowGuidance(destMapID, destX, destY, destLabel, curMapID, p
       mode = "taxi",
       navMapID = destMapID, navX = destX, navY = destY, navLabel = destLabel,
       hintLine = "|cff5dade2In flight -> " .. destZoneName .. "|r",
+      guideSummary = "|cff5dade2In flight -> " .. destZoneName .. "|r",
       suggestHearth = false,
     }
   end
 
   -- 2. Same zone or paired city <-> starter zone (unless giant multi-FP zone like Crossroads -> Camp Taurajo)
-  local sameZoneDifferentFP = curFP and destFP and StripZoneSuffix(curFP.name) ~= StripZoneSuffix(destFP.name)
+  local sameZoneDifferentFP = curFP and destFP and curFPShort ~= destFPShort
     and distDirect and distDirect > 1200
   if SameOrPairedZone(curMapID, destMapID) and not sameZoneDifferentFP then
     return {
       mode = "direct",
       navMapID = destMapID, navX = destX, navY = destY, navLabel = destLabel,
       hintLine = "",
+      guideSummary = nil,
       suggestHearth = false,
     }
   end
 
-  -- 3. Hearthstone shortcut (if ready and saves serious travel)
+  -- Evaluate if Hearthstone is genuinely useful (same target zone OR same region on other continent — never UC for Booty Bay!)
   local hearth = self:GetHearthInfo()
-  if hearth and hearth.ready then
-    if curCont and destCont and curCont ~= destCont and hearth.cont == destCont then
-      return {
-        mode = "hearth",
-        navMapID = destMapID, navX = destX, navY = destY, navLabel = destLabel,
-        hintLine = "|cff38d972Hearth -> " .. hearth.name .. " (READY!)|r",
-        destFPName = destFP and StripZoneSuffix(destFP.name) or nil,
-        suggestHearth = true,
-      }
-    elseif hearth.mapID and SameOrPairedZone(hearth.mapID, destMapID) and (not distDirect or distDirect > 900) then
-      return {
-        mode = "hearth",
-        navMapID = destMapID, navX = destX, navY = destY, navLabel = destLabel,
-        hintLine = "|cff38d972Hearth -> " .. hearth.name .. " (READY!)|r",
-        suggestHearth = true,
-      }
+  local hearthHelpful = false
+  local hearthAltText = nil
+  if hearth and hearth.ready and hearth.mapID then
+    if SameOrPairedZone(hearth.mapID, destMapID) and (not distDirect or distDirect > 900) then
+      hearthHelpful = true
+      hearthAltText = "Hearth -> " .. hearth.name .. " (READY)"
+    elseif curCont and destCont and curCont ~= destCont and hearth.cont == destCont and hearth.region == destRegion then
+      hearthHelpful = true
+      hearthAltText = "Hearth -> " .. hearth.name .. " (READY)"
     end
   end
 
-  -- 4. Cross-continent travel (Zeppelin / Boat / Fly to Hub)
+  local function WithAlternatives(res, extraAlt)
+    local parts = {}
+    if res.hintLine and res.hintLine ~= "" then parts[#parts + 1] = res.hintLine end
+    if extraAlt and extraAlt ~= "" then parts[#parts + 1] = "|cff8f96a8" .. extraAlt .. "|r" end
+    if hearthHelpful and hearthAltText then
+      parts[#parts + 1] = "|cff38d972Alt: " .. hearthAltText .. "|r"
+      res.suggestHearth = true
+    end
+    res.hintLine = table.concat(parts, "\n")
+    res.guideSummary = table.concat(parts, "  ·  ")
+    return res
+  end
+
+  -- 3. Cross-continent travel (Pick closest Boat / Zeppelin vs Nearest FP!)
   if curCont and destCont and curCont ~= destCont then
     local transit, hubFP, hubMapID
     if destCont == "EK" then
       if isHorde then
-        if IsSouthOrMidEK(destRegion) and destMapID ~= 1420 and destMapID ~= 1458 then
+        local wantBootyBayBoat = (destMapID == 1434 and (tonumber(destY) or 0) >= 0.50)
+          or (curMapID == 1413 and destRegion == "south_ek" and curFPShort == "Ratchet")
+        if destMapID == 2548 and curMapID == 1446 then
+          transit, hubFP, hubMapID = Travel.TRANSIT.STEAMWHEEDLE_POWDERFUSE, "Gadgetzan", 1446
+        elseif wantBootyBayBoat then
+          local dRatchet = GetPointDist(px, py, 1413, 0.636, 0.386, worldPosFn)
+          local dOrgZep  = GetPointDist(px, py, 1411, 0.506, 0.126, worldPosFn)
+          if curMapID == 1413 or (dRatchet and dOrgZep and dRatchet <= dOrgZep + 400) then
+            transit, hubFP, hubMapID = Travel.TRANSIT.RATCHET_BOAT, "Ratchet", 1413
+          else
+            transit, hubFP, hubMapID = Travel.TRANSIT.ORG_TO_GG, "Orgrimmar", 1454
+          end
+        elseif IsSouthOrMidEK(destRegion) and destMapID ~= 1420 and destMapID ~= 1458 then
           transit, hubFP, hubMapID = Travel.TRANSIT.ORG_TO_GG, "Orgrimmar", 1454
         else
           transit, hubFP, hubMapID = Travel.TRANSIT.ORG_TO_UC, "Orgrimmar", 1454
@@ -847,11 +885,15 @@ function Travel:GetArrowGuidance(destMapID, destX, destY, destLabel, curMapID, p
       end
     else -- KAL
       if isHorde then
-        if curRegion == "south_ek" then
-          if destRegion == "south_kal" and curMapID == 1434 then
+        if curMapID == 2548 and destRegion == "south_kal" then
+          transit, hubFP, hubMapID = Travel.TRANSIT.POWDERFUSE_STEAMWHEEDLE, "Rog'mar", 2548
+        elseif curRegion == "south_ek" then
+          local dBB = GetPointDist(px, py, 1434, 0.258, 0.730, worldPosFn)
+          local dGG = GetPointDist(px, py, 1434, 0.314, 0.296, worldPosFn)
+          if (curMapID == 1434 and dBB and dGG and dBB < dGG) or (destRegion == "south_kal" and curMapID == 1434) then
             transit, hubFP, hubMapID = Travel.TRANSIT.BB_BOAT, "Booty Bay", 1434
           else
-            transit, hubFP, hubMapID = Travel.TRANSIT.GG_TO_ORG, "Grom'gol", 1434
+            transit, hubFP, hubMapID = Travel.TRANSIT.GG_TO_ORG, "Grom'gol Base Camp", 1434
           end
         else
           transit, hubFP, hubMapID = Travel.TRANSIT.UC_TO_ORG, "Undercity", 1458
@@ -866,28 +908,39 @@ function Travel:GetArrowGuidance(destMapID, destX, destY, destLabel, curMapID, p
     end
 
     if transit then
-      local mageTip = (cls == "MAGE") and " (or Teleport!)" or ""
-      if SameOrPairedZone(curMapID, transit.mapID) or SameOrPairedZone(curMapID, hubMapID) then
-        return {
+      local mageTip = (cls == "MAGE") and " (or Teleport)" or ""
+      local distToDock = GetPointDist(px, py, transit.mapID, transit.x, transit.y, worldPosFn)
+      -- Check if player is closer to a local Flight Master that flies to the transit hub (e.g. Crossroads FP -> Ratchet/Org)
+      local canFlyToHub = curFP and curFPShort ~= StripZoneSuffix(hubFP)
+        and distToDock and distToDock > 550
+        and (not distToCurFP or distToCurFP + 350 < distToDock)
+
+      if (SameOrPairedZone(curMapID, transit.mapID) or SameOrPairedZone(curMapID, hubMapID)) and not canFlyToHub then
+        local dockDistTxt = distToDock and (" (" .. FmtYards(distToDock) .. ")") or ""
+        local fpAlt = (curFP and curFPShort ~= StripZoneSuffix(hubFP) and distToCurFP)
+          and ("Nearest FP: " .. curFPShort .. " (" .. FmtYards(distToCurFP) .. ")")
+          or nil
+        return WithAlternatives({
           mode = "transit",
           navMapID = transit.mapID, navX = transit.x, navY = transit.y, navLabel = transit.label,
-          hintLine = "|cfff5a623" .. transit.label .. mageTip .. "|r",
-          destFPName = destFP and StripZoneSuffix(destFP.name) or nil,
+          hintLine = "|cfff5a623" .. transit.label .. dockDistTxt .. mageTip .. "|r",
+          destFPName = destFPShort,
           suggestHearth = false,
-        }
+        }, fpAlt)
       elseif curFP then
-        return {
+        local fpDistTxt = distToCurFP and (" (" .. FmtYards(distToCurFP) .. ")") or ""
+        return WithAlternatives({
           mode = "transit",
-          navMapID = curFP.mapID, navX = curFP.x, navY = curFP.y, navLabel = curFP.name .. " FP",
-          hintLine = "|cff5dade2Fly -> " .. hubFP .. " (" .. transit.label .. ")" .. mageTip .. "|r",
+          navMapID = curFP.mapID, navX = curFP.x, navY = curFP.y, navLabel = curFPShort .. " FP",
+          hintLine = "|cff5dade2Fly " .. curFPShort .. fpDistTxt .. " -> " .. hubFP .. " (" .. transit.label .. ")" .. mageTip .. "|r",
           destFPName = hubFP,
           suggestHearth = false,
-        }
+        }, nil)
       end
     end
   end
 
-  -- 5. Same continent, different zone
+  -- 4. Same continent, different zone
   if curCont and destCont and curCont == destCont then
     if not isHorde then
       local curSW = (curMapID == 1453 or curMapID == 1429)
@@ -896,60 +949,62 @@ function Travel:GetArrowGuidance(destMapID, destX, destY, destLabel, curMapID, p
       local dstIF = (destMapID == 1455 or destMapID == 1426)
       if curSW and dstIF then
         local t = Travel.TRANSIT.SW_TRAM
-        return {
+        return WithAlternatives({
           mode = "transit",
           navMapID = t.mapID, navX = t.x, navY = t.y, navLabel = t.label,
           hintLine = "|cff5dade2Take Deeprun Tram -> Ironforge|r",
           suggestHearth = false,
-        }
+        }, nil)
       elseif curIF and dstSW then
         local t = Travel.TRANSIT.IF_TRAM
-        return {
+        return WithAlternatives({
           mode = "transit",
           navMapID = t.mapID, navX = t.x, navY = t.y, navLabel = t.label,
           hintLine = "|cff5dade2Take Deeprun Tram -> Stormwind|r",
           suggestHearth = false,
-        }
+        }, nil)
       end
     end
 
-    local destFPShort = destFP and StripZoneSuffix(destFP.name) or nil
-    local curFPShort = curFP and StripZoneSuffix(curFP.name) or nil
     if curFP and destFP and curFPShort ~= destFPShort then
-      local distToCurFP = nil
-      if px and py and worldPosFn then
-        local fpx, fpy = worldPosFn(curFP.mapID, curFP.x, curFP.y)
-        if fpx and fpy then
-          local dx, dy = fpx - px, fpy - py
-          distToCurFP = math.sqrt(dx * dx + dy * dy)
-        end
-      end
       local shouldFly = (not distDirect or distDirect > 900)
         and (not distToCurFP or not distDirect or distToCurFP < distDirect * 0.65)
       if shouldFly then
+        local fpDistTxt = distToCurFP and (" (" .. FmtYards(distToCurFP) .. ")") or ""
         local hint
         if distToCurFP and distToCurFP < 25 then
           hint = "|cff38d972Talk to Flight Master -> Fly to " .. destFPShort .. "|r"
         else
-          hint = "|cff5dade2Fly -> " .. destFPShort .. " (via " .. curFPShort .. ")|r"
+          hint = "|cff5dade2Fly -> " .. destFPShort .. " (via " .. curFPShort .. fpDistTxt .. ")|r"
         end
-        return {
+        local rideAlt = (distDirect and distToCurFP and distDirect < distToCurFP * 2.2)
+          and ("Direct ride: " .. FmtYards(distDirect))
+          or nil
+        return WithAlternatives({
           mode = "fly",
           navMapID = curFP.mapID, navX = curFP.x, navY = curFP.y, navLabel = curFPShort .. " FP",
           hintLine = hint,
           destFPName = destFPShort,
           suggestHearth = false,
-        }
+        }, rideAlt)
+      elseif distToCurFP and distDirect and distDirect > 650 then
+        -- Riding directly is faster than backtracking to FP, but show FP distance so user knows!
+        return WithAlternatives({
+          mode = "direct",
+          navMapID = destMapID, navX = destX, navY = destY, navLabel = destLabel,
+          hintLine = "|cff8f96a8Direct ride (" .. FmtYards(distDirect) .. ") faster than " .. curFPShort .. " FP (" .. FmtYards(distToCurFP) .. ")|r",
+          suggestHearth = false,
+        }, nil)
       end
     end
   end
 
-  return {
+  return WithAlternatives({
     mode = "direct",
     navMapID = destMapID, navX = destX, navY = destY, navLabel = destLabel,
     hintLine = "",
     suggestHearth = false,
-  }
+  }, nil)
 end
 
 function Travel:HideTaxiArrow()

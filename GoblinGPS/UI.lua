@@ -800,6 +800,7 @@ function UI:CreateFrame()
   local cardSf = CreateFrame("ScrollFrame", nil, card, "UIPanelScrollFrameTemplate")
   cardSf:SetPoint("TOPLEFT", 8, -28)
   cardSf:SetPoint("BOTTOMRIGHT", -22, 6)
+  self.cardSf = cardSf
   local cardChild = CreateFrame("Frame", nil, cardSf)
   cardChild:SetSize(288, 1)
   cardSf:SetScrollChild(cardChild)
@@ -1263,6 +1264,11 @@ function UI:Refresh()
     local st = ev.step
     self.actIcon:SetTexture(ActionIconForStep(st, ev))
     self.stepTitle:SetText(st.title or "")
+    if self.cardSf then
+      local titleH = self.stepTitle:GetStringHeight() or 14
+      local topOff = math.max(28, math.min(44, math.ceil(titleH) + 13))
+      self.cardSf:SetPoint("TOPLEFT", 8, -topOff)
+    end
 
     local bodyText = st.text or ""
     if type(st.dynamicText) == "function" then
@@ -1277,6 +1283,9 @@ function UI:Refresh()
     self.stepText:SetText(bodyText)
 
     local lines = {}
+    if NS.Travel and NS.Travel.activeGuidance and type(NS.Travel.activeGuidance.guideSummary) == "string" and NS.Travel.activeGuidance.guideSummary ~= "" then
+      table.insert(lines, "|cff5dade2[Route]|r " .. NS.Travel.activeGuidance.guideSummary)
+    end
     if ev.profName and ev.targetSkill and ev.targetSkill > 0 then
       local pSkill = ev.profSkill or 0
       local pMax = (ev.profMax and ev.profMax > 0) and ev.profMax or 300
