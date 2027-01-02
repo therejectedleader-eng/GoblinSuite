@@ -1325,9 +1325,13 @@ function UI:Refresh()
     end
     if ev.items and #ev.items > 0 then
       for _, it in ipairs(ev.items) do
-        local c = it.missing == 0 and "|cff38d972[x]|r " or "|cfff5a623[ ]|r "
-        local priceStr = (it.buyable and it.missing > 0 and it.ahUnit > 0) and ("  (" .. NS:FormatMoneyPlain(it.missingCost) .. ")") or ""
-        table.insert(lines, string.format("%s%s: %d/%d%s", c, it.name, it.owned, it.qty, priceStr))
+        if it.learned then
+          table.insert(lines, string.format("|cff38d972[x]|r %s |cff38d972(Learned!)|r", it.name))
+        else
+          local c = it.missing == 0 and "|cff38d972[x]|r " or "|cfff5a623[ ]|r "
+          local priceStr = (it.buyable and it.missing > 0 and it.ahUnit > 0) and ("  (" .. NS:FormatMoneyPlain(it.missingCost) .. ")") or ""
+          table.insert(lines, string.format("%s%s: %d/%d%s", c, it.name, it.owned, it.qty, priceStr))
+        end
       end
     end
     self.stepSub:SetText(table.concat(lines, "\n"))

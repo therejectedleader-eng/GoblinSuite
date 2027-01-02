@@ -202,11 +202,14 @@ function NS:RegisterGatheringProfessionGuides()
         },
       },
       {
-        tag = "CRAFT", targetSkill = 175,
+        tag = "CRAFT", targetSkill = 175, useItem = 16072,
         title = "130-175: Expert Cookbook & Curiously Tasty Omelet",
-        text = "Buy Expert Cookbook from " .. cookBook.npc .. " (125+). Cook Curiously Tasty Omelet (Raptor Eggs) to 175.",
+        text = "Buy & use Expert Cookbook from " .. cookBook.npc .. " (125+ unlocks 225 cap). Cook Curiously Tasty Omelet (Raptor Eggs) to 175.",
         waypoint = cookBook, npc = cookBook.npc,
-        items = { { id = 3685, name = "Raptor Egg", qty = 50, buyable = true } },
+        items = {
+          { id = 16072, name = "Expert Cookbook", qty = 1, buyable = true, learnedByMaxSkill = 225, waypoint = cookBook },
+          { id = 3685, name = "Raptor Egg", qty = 50, buyable = true },
+        },
       },
       {
         tag = "CRAFT", targetSkill = 225,
@@ -215,8 +218,8 @@ function NS:RegisterGatheringProfessionGuides()
         items = { { id = 12184, name = "Raptor Flesh", qty = 60, buyable = true } },
       },
       {
-        tag = "QUEST", targetSkill = 250, questId = 6610,
-        title = "225-250: Artisan Quest — Clamlette Surprise (6610)",
+        tag = "QUEST", targetMaxSkill = 300, questId = 6610,
+        title = "225+: Artisan Quest — Clamlette Surprise (6610)",
         text = "Bring 12x Giant Egg, 10x Zesty Clam Meat & 20x Alterac Swiss to Dirge Quikcleave in Gadgetzan to unlock 300 Cooking!",
         waypoint = cookArt, npc = cookArt.npc,
         items = {
@@ -227,8 +230,8 @@ function NS:RegisterGatheringProfessionGuides()
       },
       {
         tag = "CRAFT", targetSkill = 285,
-        title = "250-285: Monster Omelet / Tender Wolf Steak",
-        text = "Cook Monster Omelet (Giant Egg) or Tender Wolf Steak (Tender Wolf Meat) from 250 to 285.",
+        title = "225-285: Monster Omelet / Tender Wolf Steak",
+        text = "Cook Monster Omelet (Giant Egg) or Tender Wolf Steak (Tender Wolf Meat) up to 285.",
         waypoint = cookArt, npc = cookArt.npc,
         items = {
           { id = 12207, name = "Giant Egg", qty = 40, buyable = true },
@@ -285,11 +288,14 @@ function NS:RegisterGatheringProfessionGuides()
         items = { { id = 2592, name = "Wool Cloth", qty = 90, buyable = true } },
       },
       {
-        tag = "CRAFT", targetSkill = 180,
+        tag = "CRAFT", targetSkill = 180, useItem = 16084,
         title = "150-180: Expert Book & Silk Bandage",
-        text = "Buy 'Expert First Aid - Under Wraps' from " .. faExp.npc .. " (125+). Craft Silk Bandages to 180.",
+        text = "Buy & use 'Expert First Aid - Under Wraps' from " .. faExp.npc .. " (125+ unlocks 225 cap). Craft Silk Bandages to 180.",
         waypoint = faExp, npc = faExp.npc,
-        items = { { id = 4306, name = "Silk Cloth", qty = 50, buyable = true } },
+        items = {
+          { id = 16084, name = "Expert First Aid - Under Wraps", qty = 1, buyable = true, learnedByMaxSkill = 225, waypoint = faExp },
+          { id = 4306, name = "Silk Cloth", qty = 50, buyable = true },
+        },
       },
       {
         tag = "CRAFT", targetSkill = 210,
@@ -357,22 +363,24 @@ function NS:RegisterGatheringProfessionGuides()
         items = { { id = 6530, name = "Nightcrawler", qty = 10, buyable = true } },
       },
       {
-        tag = "COLLECT", targetSkill = 225,
+        tag = "COLLECT", targetSkill = 225, useItem = 16083,
         title = "150-225: Expert Fishing Book (Booty Bay) & Oily Blackmouth",
-        text = "Buy 'Expert Fishing - The Bass and You' (16083) from Old Man Heming in Booty Bay! Fish STV coast / Desolace for Oily Blackmouth & Firefin Snapper.",
-        waypoint = fishBook, npc = fishBook.npc,
-        items = { { id = 16083, name = "Expert Fishing - The Bass and You", qty = 1, buyable = true } },
+        text = "Buy & read 'Expert Fishing - The Bass and You' from Old Man Heming in Booty Bay (unlocks 225 cap), then fish the STV Wild Shore / coast for Oily Blackmouth & Firefin Snapper to 225!",
+        waypoint = { mapID = 1434, x = 0.252, y = 0.732, label = "STV Coast — Oily Blackmouth & Firefin (Fish to 225)" },
+        turninWaypoint = { mapID = 1434, x = 0.252, y = 0.732, label = "STV Coast — Oily Blackmouth & Firefin (Fish to 225)" },
+        npc = fishBook.npc,
+        items = { { id = 16083, name = "Expert Fishing - The Bass and You", qty = 1, buyable = true, learnedByMaxSkill = 225, waypoint = fishBook } },
       },
       {
-        tag = "QUEST", targetSkill = 250, questId = 6607,
-        title = "225-250: Nat Pagle, Angler Extreme (6607)",
-        text = "Visit Nat Pagle in Dustwallow Marsh (58.6, 60.1). Catch the 4 quest fish: Feralas (Verdantis River), STV (Savage Coast), Desolace (Sar'theris Strand), and Swamp of Sorrows (Misty Reed Strand).",
+        tag = "QUEST", targetMaxSkill = 300, questId = 6607,
+        title = "225+: Nat Pagle, Angler Extreme (6607)",
+        text = "Visit Nat Pagle in Dustwallow Marsh (58.6, 60.1, req Lv 35 & Fishing 225). Catch the 4 quest fish: Feralas (Verdantis River), STV (Savage Coast), Desolace (Sar'theris Strand), and Swamp of Sorrows (Misty Reed Strand).",
         waypoint = fishArt, npc = fishArt.npc,
         items = { { id = 6532, name = "Bright Baubles", qty = 10, buyable = true } },
       },
       {
         tag = "COLLECT", targetSkill = 300,
-        title = "250-300: Azshara / Tanaris / Winterspring (Gold Spots!)",
+        title = "225-300: Azshara / Tanaris / Winterspring (Gold Spots!)",
         text = "Fish Azshara Bay of Storms (Stonescale Eels — huge AH gold!), Tanaris Steamwheedle Port, or EPL/Winterspring lakes (Nightfin Snapper at night!) to 300.",
         waypoint = { mapID = 1447, x = 0.620, y = 0.600, label = "Bay of Storms — Azshara (Eels!)" },
       },

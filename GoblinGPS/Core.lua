@@ -1,7 +1,7 @@
 local ADDON_NAME, NS = ...
 _G.ForeverGuide = NS
 
-NS.version = "3.8.1"
+NS.version = "3.8.2"
 NS.guides = {}
 NS.guideOrder = {}
 NS._recentlyAccepted = {}

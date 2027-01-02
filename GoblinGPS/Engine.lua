@@ -253,16 +253,20 @@ function Engine:EvaluateStep(guide, idx)
     if not done and step.targetSkill and step.targetSkill > 0 and profSkill >= step.targetSkill then
       done = true
     end
+    if not done and step.targetMaxSkill and step.targetMaxSkill > 0 and profMax >= step.targetMaxSkill and (not step.targetSkill or profSkill >= step.targetSkill) then
+      done = true
+    end
   end
 
   local itemsStatus = {}
   local allItemsReady = true
   if step.items and #step.items > 0 then
     for _, it in ipairs(step.items) do
-      local owned = NS:GetItemOwnedCount(it.id)
       local need = tonumber(it.qty) or 1
-      local ahUnit = it.buyable and NS:GetAHPrice(it.id) or 0
-      local missing = math.max(0, need - owned)
+      local isLearned = (it.learnedByMaxSkill and profMax >= it.learnedByMaxSkill) and true or false
+      local owned = isLearned and need or NS:GetItemOwnedCount(it.id)
+      local ahUnit = (not isLearned and it.buyable) and NS:GetAHPrice(it.id) or 0
+      local missing = isLearned and 0 or math.max(0, need - owned)
       if missing > 0 then allItemsReady = false end
       table.insert(itemsStatus, {
         id = it.id,
@@ -270,6 +274,7 @@ function Engine:EvaluateStep(guide, idx)
         owned = owned,
         qty = need,
         missing = missing,
+        learned = isLearned,
         buyable = it.buyable == true,
         ahUnit = ahUnit,
         missingCost = (ahUnit > 0 and missing > 0) and (ahUnit * missing) or 0,
@@ -484,9 +489,15 @@ function Engine:ApplyWaypointForActive()
     end
   end
   if not wp and step and type(step.items) == "table" and #step.items > 0 then
+    local profName = step.profName or (g and g.profName)
+    local _, profMax = 0, 0
+    if profName and NS.GetProfessionSkill then
+      _, profMax = NS:GetProfessionSkill(profName)
+    end
     local allCollected = true
     for _, it in ipairs(step.items) do
-      local owned = (it.id and NS.GetItemOwnedCount and NS:GetItemOwnedCount(it.id)) or 0
+      local isLearned = (it.learnedByMaxSkill and profMax >= it.learnedByMaxSkill) and true or false
+      local owned = isLearned and (it.qty or 1) or ((it.id and NS.GetItemOwnedCount and NS:GetItemOwnedCount(it.id)) or 0)
       if owned < (it.qty or 1) then
         allCollected = false
         if type(it.waypoint) == "table" and it.waypoint.mapID and it.waypoint.x and it.waypoint.y then
