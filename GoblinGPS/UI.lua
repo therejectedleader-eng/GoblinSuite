@@ -112,6 +112,18 @@ local BROWSER_TABS = {
   { id = "Attunements & Raids", label = "Raids" },
 }
 
+local function TruncateClean(str, maxChars)
+  local s = tostring(str or "")
+  if #s <= maxChars then return s end
+  local cut = s:sub(1, maxChars)
+  local lastSpace = cut:match("^.*()%s")
+  if lastSpace and lastSpace > math.floor(maxChars * 0.65) then
+    cut = cut:sub(1, lastSpace - 1)
+  end
+  cut = cut:gsub("[%s|,;:%-]+$", "")
+  return cut .. "..."
+end
+
 function UI:ClosePicker()
   if self.picker then self.picker:Hide() end
   if self.pickerCatcher then self.pickerCatcher:Hide() end
@@ -128,7 +140,7 @@ function UI:TogglePicker()
     self.pickerCatcher = catcher
 
     local pop = CreateFrame("Frame", "ForeverGuidePickerPopup", UIParent)
-    pop:SetSize(560, 430)
+    pop:SetSize(640, 465)
     pop:SetPoint("CENTER")
     pop:SetMovable(true)
     pop:EnableMouse(true)
@@ -182,7 +194,7 @@ function UI:TogglePicker()
 
     -- Right Top Search + Buttons
     local searchWrap = CreateFrame("Frame", nil, pop)
-    searchWrap:SetSize(212, 24)
+    searchWrap:SetSize(292, 24)
     searchWrap:SetPoint("TOPLEFT", side, "TOPRIGHT", 10, 0)
     MakeBackdrop(searchWrap, Z_ROW, Z_BORDER)
     local eb = CreateFrame("EditBox", nil, searchWrap)
@@ -229,8 +241,10 @@ function UI:TogglePicker()
     sugTag:SetPoint("TOPLEFT", 10, -7)
     local sugTitle = MakeLabel(sugCard, "", "GameFontNormal")
     sugTitle:SetPoint("TOPLEFT", 10, -22)
-    sugTitle:SetWidth(290)
+    sugTitle:SetWidth(365)
     sugTitle:SetJustifyH("LEFT")
+    sugTitle:SetWordWrap(false)
+    if sugTitle.SetMaxLines then sugTitle:SetMaxLines(1) end
     sugTitle:SetTextColor(0.96, 0.97, 0.99)
     self.sugTitle = sugTitle
 
@@ -248,7 +262,7 @@ function UI:TogglePicker()
     sf:SetPoint("TOPLEFT", sugCard, "BOTTOMLEFT", 0, -8)
     sf:SetPoint("BOTTOMRIGHT", -26, 8)
     local content = CreateFrame("Frame", nil, sf)
-    content:SetSize(372, 1)
+    content:SetSize(452, 1)
     sf:SetScrollChild(content)
     self.pickerContent = content
     self.pickerRows = {}
@@ -352,19 +366,23 @@ function UI:RefreshPicker()
     local rf = self.pickerRows[i]
     if not rf then
       rf = CreateFrame("Button", nil, self.pickerContent)
-      rf:SetSize(372, 48)
+      rf:SetSize(452, 58)
       MakeBackdrop(rf, Z_ROW, Z_BORDER)
-      rf._title = MakeLabel(rf, "", "GameFontNormalSmall")
-      rf._title:SetPoint("TOPLEFT", 10, -7)
-      rf._title:SetWidth(290)
-      rf._title:SetJustifyH("LEFT")
-      rf._desc = MakeLabel(rf, "", "GameFontNormalSmall")
-      rf._desc:SetPoint("TOPLEFT", 10, -22)
-      rf._desc:SetWidth(350)
-      rf._desc:SetJustifyH("LEFT")
-      rf._desc:SetTextColor(0.60, 0.63, 0.70)
       rf._cnt = MakeLabel(rf, "", "GameFontNormalSmall")
-      rf._cnt:SetPoint("TOPRIGHT", -10, -7)
+      rf._cnt:SetPoint("TOPRIGHT", -10, -8)
+      rf._title = MakeLabel(rf, "", "GameFontNormalSmall")
+      rf._title:SetPoint("TOPLEFT", 10, -8)
+      rf._title:SetPoint("RIGHT", rf._cnt, "LEFT", -8, 0)
+      rf._title:SetJustifyH("LEFT")
+      rf._title:SetWordWrap(false)
+      if rf._title.SetMaxLines then rf._title:SetMaxLines(1) end
+      rf._desc = MakeLabel(rf, "", "GameFontNormalSmall")
+      rf._desc:SetPoint("TOPLEFT", 10, -25)
+      rf._desc:SetWidth(432)
+      rf._desc:SetJustifyH("LEFT")
+      rf._desc:SetWordWrap(true)
+      if rf._desc.SetMaxLines then rf._desc:SetMaxLines(2) end
+      rf._desc:SetTextColor(0.62, 0.66, 0.74)
       local pBg = CreateFrame("Frame", nil, rf)
       pBg:SetPoint("BOTTOMLEFT", 1, 1)
       pBg:SetPoint("BOTTOMRIGHT", -1, 1)
@@ -388,7 +406,7 @@ function UI:RefreshPicker()
     local badge = isSug and " |cff38d972[SUGGESTED]|r" or ""
     rf._title:SetText((g.title or "") .. badge)
     rf._title:SetTextColor(isSel and 0.96 or 0.94, isSel and 0.65 or 0.95, isSel and 0.14 or 0.97)
-    rf._desc:SetText((g.desc or g.category or ""):sub(1, 68))
+    rf._desc:SetText(TruncateClean(g.desc or g.category or "", 115))
 
     local pct = total > 0 and (done / total) or 0
     if g.profName and NS.HasProfession and NS:HasProfession(g.profName) then
@@ -400,7 +418,7 @@ function UI:RefreshPicker()
       rf._cnt:SetText(string.format("%d/%d", done, total))
       rf._cnt:SetTextColor(done == total and total > 0 and 0.22 or 0.72, done == total and total > 0 and 0.85 or 0.74, done == total and total > 0 and 0.45 or 0.80)
     end
-    rf._pFill:SetWidth(math.max(1, 370 * pct))
+    rf._pFill:SetWidth(math.max(1, 450 * pct))
     rf._pFill:SetShown(pct > 0)
     if pct >= 1 then
       rf._pFill:SetColorTexture(unpack(Z_GREEN))
@@ -412,8 +430,23 @@ function UI:RefreshPicker()
       NS.Engine:SelectGuide(g.id)
       UI:ClosePicker()
     end)
+    rf:SetScript("OnEnter", function(self)
+      self:SetAlpha(0.92)
+      if GameTooltip then
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine(g.title or "", 1, 0.82, 0, true)
+        if g.desc and g.desc ~= "" then
+          GameTooltip:AddLine(g.desc, 0.85, 0.87, 0.92, true)
+        end
+        GameTooltip:Show()
+      end
+    end)
+    rf:SetScript("OnLeave", function(self)
+      self:SetAlpha(1.0)
+      if GameTooltip then GameTooltip:Hide() end
+    end)
     rf:Show()
-    y = y - 52
+    y = y - 63
   end
   self.pickerContent:SetHeight(math.max(80, -y + 6))
 end
